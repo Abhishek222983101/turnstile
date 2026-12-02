@@ -153,3 +153,17 @@ Config: `turnstile mcp --buyer <keyfile> --budget 1QOR` (hard budget enforced cl
 | `turnstile withdraw <qor>` | L2 → L1 withdrawal; `--execute` after finality |
 | `turnstile mcp` | run the MCP server |
 Exit codes: 0 ok, 2 payment refused, 3 verification failed, 4 chain unreachable.
+
+
+---
+
+## Sessions (as built, P4.1) — served by `services/sellers`
+| ID | Method + path | Purpose |
+|---|---|---|
+| API-20 | `POST /v1/session/:slug` | open a session. Body `{ sessionAccount, payer, buyer, link, creditUqor }`; the session account must already hold the credit on the rollup. Returns the seller-signed terms `{ sessionId, sessionAccount, payTo, creditLimitUqor, redeemEveryUqor, priceUqor, epoch, epochNonce, expiresAt, sellerSig }` |
+| API-21 | any paid route with headers `x-turnstile-session: <id>` and `x-turnstile-voucher: <base64 qledger tx>` | one call. 200 returns the sealed answer plus `session { epoch, epochNonce, cumulativeUqor, calls }`. Refusals: `amount_mismatch`, `voucher_not_cumulative`, `wrong_nonce` (409, with `expectedCumulative`), `credit_exceeded` (402), `equivocation` (409, session blocked), `wrong_payee`, `wrong_account`, `bad_signature` (400) |
+| API-22 | `POST /v1/session/:slug/:id/close` | redeem whatever is outstanding and close |
+| API-23 | `GET /v1/session/:slug/:id` | session state |
+| API-24 | `POST /api/v1/demo/session` (web) | streams a real 12-call session by the demo buyer; same rate limits as API-12 |
+
+`POST /api/v1/receipts/verify` returns the rdk's six real check names: `rollupLayerBinding`, `batchStateRoot`, `anchorOnChain`, `creatorAuthority`, `pqcSignature`, `chainBinding` (this replaces the names listed under API-08 above).

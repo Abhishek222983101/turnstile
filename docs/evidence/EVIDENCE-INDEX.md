@@ -39,3 +39,5 @@ Kind: **tx** = QoreChain tx hash · **list** = query result (count) · **file** 
 | E-26 | watchtower sync + replay log (lag, roots matched) | log | P3.1 | PR-04, C-08 | |
 | E-27 | wrong-key open test (sealed answer refuses a different KEM key) | test | P1.4 | PR-05, C-05 | |
 | E-28 | `THREAT_MODEL.md` + the tests it links | file | P8.2 | PR-06 | |
+| E-18 | 50 voucher calls settled by one redemption (funding 73B661F2…, redemption 7C59A7BA…) | tx | P4.1 | PR-08, C-09 | **done** 19:33 IST |
+| E-19 | MCP client paid tools over stdio; redeemed on exit (0623B6C7…) | tx | P4.2 | PR-09 | **done** 19:40 IST |

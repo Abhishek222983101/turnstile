@@ -67,3 +67,13 @@ The USENIX Security '26 paper "When HTTP 402 Meets the Blockchain" groups facili
 - Privacy of payment amounts and counterparties (public on chain by design).
 - Seller honesty about answer quality beyond the signed `answerHash` (needs reputation; shown, not enforced).
 - Availability guarantees of the testnet itself.
+
+## Added with sessions, MCP and the web app (2 Dec 2026, evening)
+| ID | Asset | Attacker | Attack | Mitigation | Residual | Test |
+|---|---|---|---|---|---|---|
+| TH-28 | Seller revenue in a session | buyer | drain the session account (spend it elsewhere) before the seller redeems | the seller redeems as soon as the cumulative reaches `redeemEvery` (0.1 QOR = 50 calls); exposure is bounded by that and by `creditLimit` | seller can lose up to `redeemEvery` per session | `voucher.test.ts` (older voucher after redeem is a no-op) |
+| TH-29 | Session integrity | buyer | replay or reorder vouchers | each voucher must be exactly `last + price` at the session's `epochNonce`; a repeat is `voucher_not_cumulative` | none known | `voucher.test.ts` |
+| TH-30 | Session integrity | buyer | two different vouchers at one amount | `equivocation`: the session is blocked | detects only within one seller | `voucher.test.ts` |
+| TH-31 | Buyer funds | seller | refuse to answer after taking vouchers | the answer is produced before a voucher is accepted; a failed answer accepts no voucher; buyer exposure = what it funded; unused credit stays in the session account | buyer cannot yet sweep unused credit back (not built) | `sessions.ts` |
+| TH-32 | Demo budget | anyone | drain the public demo buyer | per-IP hourly cap, daily spend cap, idempotency key, capped buyer balance | a distributed attacker can spend the daily cap | `ratelimit.ts` |
+| TH-33 | User funds | a prompt-injected assistant | make the MCP server overspend | per-call and daily limits are enforced by the buyer SDK before signing; a refusal is returned as a normal tool error | limits are per process and per day, set by the user's environment | `tools.test.ts` |

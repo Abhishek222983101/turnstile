@@ -1,12 +1,12 @@
 {
   "project_name": "Turnstile",
   "onboarded": true,
-  "stage": "P3 done; next P4 (needs owner go)",
-  "current_focus": "P0\u2013P3 complete and live; waiting for the owner's go on P4 (sessions + MCP), P5 (indexer + API), P6 (web app)",
-  "next_question": "owner: approve P4\u2013P6; decide on a 2nd drill (not recommended) and the design choices",
+  "stage": "P0\u2013P6 done and live; next P7 (extra badges) and P8 (submission) need the owner's go",
+  "current_focus": "P7 Solidity verifier, QoreX deposit, SIWQ, IBC; P8 PROOF.md, LIMITS, video, project page",
+  "next_question": "owner: approve P7/P8; record the video; update the project page (demo URL, addresses limit of 5)",
   "open_questions": 16,
   "assumptions": 0,
   "handoff_ready": false,
-  "last_session": "2026-12-02 P0\u2013P3 built, deployed and verified on chain",
+  "last_session": "2026-12-02 P4\u2013P6 built, deployed and verified",
   "last_updated": "2026-12-02"
 }

@@ -166,18 +166,18 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 - Acceptance: our watchtower's `challengeBatch` lands first; batch rejected; operator re-bonds 1,000 and resumes (challenge burns 50% of the slashed bond). Evidence E-14 drill batch, E-15 challenge tx, E-16 re-bond; detect/challenge ms in `docs/evidence/drill.md`.
 **P3.4 Other rollups ✅ (19 watched read-only)** — `others.ts` watches every `qledger-v1` rollup (read only, detection log). Evidence E-17.
 
-### P4 — `batch-settlement` + MCP (★★★★★, 19:30–21:00)
+### P4 — `batch-settlement` + MCP (★★★★★) ✅ done 19:45 IST
 **P4.1 Session account + vouchers** — `batch/*.ts`, `packages/buyer/src/session.ts`
 - Design: bounded-credit vouchers on a session account (D-03, TRD §10.6): seller `creditLimit`, `redeemEvery`, epochs.
 - Acceptance: 50 calls → 1 redemption post executes the final cumulative amount; older voucher posted afterwards = no-op; equivocation (two vouchers same nonce, different amounts) detected and session blacklisted (test). Evidence E-18.
 **P4.2 MCP server** — `packages/mcp`; deploy on Railway
 - Acceptance: an MCP client (Claude Code via `.mcp.json` or the `@x402/mcp` client script) pays `rollup_risk_rating` and gets the answer. Evidence E-19.
 
-### P5 — Indexer + read API (★★★, 18:30–20:00, parallel)
+### P5 — Indexer + read API (★★★) ✅ done 19:25 IST
 **P5.1 Indexer** — `services/indexer`; Acceptance: backfill from rollup creation fills T-08/T-09/T-10/T-13; counts equal chain REST counts.
 **P5.2 Read API** — `apps/web/app/api/v1/**` (API-01..12); Acceptance: every route returns schema-valid JSON (zod test); `/demo/pay` rate limit enforced (11th call/hour → 429).
 
-### P6 — Web app (★★★★, 19:00–22:00, parallel)
+### P6 — Web app (★★★★) ✅ built and live 19:55 IST; P6.1 landing, P6.2 overview, P6.3 playground (+ session demo), P6.4 ledger and verifier, P6.5 watchtower, sellers, proof (+ integrate, security), P6.6 Vercel
 Read `DESIGN-SYSTEM.md §0–§1` first. NiryatIQ shell copied; 21st.dev components untouched.
 | Sub | Screen | Acceptance |
 |---|---|---|
@@ -226,9 +226,9 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | A12 | Withdrawal executed; replay refused | **Passed** 17:57 (executed, replay refused code 28) | E-11 3F164F4E…, E-12 39F58707… |
 | A13 | Receipt verifies; tamper → NOT VALID | **Passed (partial)**: receipt built and verified in mode chain; tamper test in core/ops; browser + Solidity verify pending (P6.4, P7.1) | receipts/batch-0.json, exit-0-0.json |
 | A14 | Watchtower synced; wins the drill challenge | **PARTIAL**: watchtower synced (head lag 0, WS), detected the drill in 1.8 s, built + sent a valid challenge; **a third-party bot challenged first**, so we did not win the race | docs/evidence/drill.md E-14..E-16 |
-| A15 | 50 calls redeemed in one post; equivocation caught | Not run | E-18 |
-| A16 | MCP client pays a tool | Not run | E-19 |
-| A17 | Judge path ≤ 60 s in a private window, no wallet | Not run | |
+| A15 | 50 calls redeemed in one post; equivocation caught | **Passed** 19:33 (live: 50 calls p50 1.3 s, 1 redemption; equivocation in voucher.test.ts) | E-18 |
+| A16 | MCP client pays a tool | **Passed** 19:40 (stdio MCP client, session payments) | E-19 |
+| A17 | Judge path ≤ 60 s in a private window, no wallet | **Passed** 20:00 (26 s in a real browser, live site) | E-25, e2e/judge-path.mjs |
 | A18 | ≥ 300 paid calls, ≥ 30 anchored batches, ≥ 10 withdrawals from ≥ 3 non-operator accounts | Not run | PROOF.md |
 | A19 | Solidity verify on a real receipt | Not run | E-20 |
 | A20 | PROOF.md regenerated, every link opens | Not run | |

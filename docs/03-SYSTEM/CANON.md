@@ -69,6 +69,7 @@ Vercel: `apps/web` · Railway (owner's personal account, project `turnstile`): f
 `GET /status` · `GET /rollup` · `GET /batches` · `GET /batches/:n` · `GET /payments?account=` · `GET /sessions/:id` · `GET /receipts/:id` · `GET /receipts?seller=` · `POST /receipts/verify` · `GET /sellers` · `GET /watchtower/events` · `GET /proof` (E-xx list) · `POST /demo/pay` (rate-limited public demo).
 Facilitator (x402 standard): `GET /supported` · `POST /verify` · `POST /settle` · `GET /health`.
 Sellers: `GET /v1/rating/:rollupId` · `GET /v1/pqready/:address` · `GET /v1/oracle/:query` (each answers 402 first) · `POST /v1/session` · `POST /v1/session/:id/close` (batch-settlement). Sellers call the facilitator with a bearer token.
+Sessions (P4.1): `POST /v1/session/:slug` · `POST /v1/session/:slug/:id/close` · `GET /v1/session/:slug/:id`; web: `POST /api/v1/demo/session` (API-20..24 in API.md).
 Numbering: API-01…API-19 as assigned in API.md (API.md is the source of truth for IDs).
 
 ## Env var names (values only in `.env` / Railway / Vercel; never committed)

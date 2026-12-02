@@ -32,3 +32,16 @@ last_updated: 2026-12-02
 | Watchtower drill | run once: detected 1.8 s, bad batch rejected, operator re-bonded; **our challenge lost to a third-party bot** | docs/evidence/drill.md |
 | Latency | **weak**: p50 13.4 s per paid call with two buyers (serial posts, ≈4 s inclusion each) | traffic-live-1.json |
 | `batch-settlement` sessions, MCP, indexer, read API, web app, Solidity verifier | **not built** (P4–P7) | — |
+
+
+## Update 2 Dec 2026, 20:05 IST: P4, P5, P6 done
+| Part | Real or not | Evidence |
+|---|---|---|
+| `batch-settlement` sessions | real: 50 calls settled in 1 redemption post, p50 1.3 s per call (live URL); 7 voucher tests | E-18, docs/evidence/session-demo.json |
+| MCP server (stdio) | real: an MCP client paid tools by session voucher; redeemed on exit; 4 tests | E-19 |
+| Indexer (live on Railway) | real: batch status, payment progression, challenges; the 23 earlier inbox entries (deposits, spikes) are not indexed per post (head 55 vs 32+ rows) | `/api/v1/status` totals |
+| Read API API-01..12 + sessions | real, contract checked against the live URL (13 checks) | scripts/api-contract-check.mjs |
+| Website (Vercel) | real: landing, overview (live health and numbers), playground (one payment + a 12-call session), ledger + receipt verifier with tamper, watchtower, sellers, proof (each tx re-checked on chain), integrate, security | https://turnstile-seven.vercel.app |
+| Judge path | passes in a real browser in 26 s against the live site | e2e/judge-path.mjs, docs/screens/p6/judge-path-final.png |
+| Not built | Solidity verifier, QoreX deposit, SIWQ, IBC (P7); PROOF.md generator, LIMITS.md, cover, video, project page (P8); a session sweep of unused credit | — |
+| Weak | exact payment latency 11–15 s; exact price 0.05 QOR is below facilitator cost (~0.1 QOR) | docs/evidence/laneA.md |
