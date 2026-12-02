@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "charles-design-laws": {
+      "commit": "37692481effc68b1f66597e23d88900a35495970",
+      "computedHash": "19e3d3cb0b6894defe1f526c689b82f884636a49eafca61ce0cc0b4bfab96c27",
+      "skillPath": "skills/drops/charles-design-laws/SKILL.md",
+      "source": "LemonFace0309/charles-skills",
+      "sourceType": "github"
+    },
+    "charles-polish": {
+      "commit": "37692481effc68b1f66597e23d88900a35495970",
+      "computedHash": "32f6c9556cd0a86de2d26209256b157d43366f11e8b4dd731a8fb442d7f2fc86",
+      "skillPath": "skills/design/charles-polish/SKILL.md",
+      "source": "LemonFace0309/charles-skills",
+      "sourceType": "github"
+    },
+    "charles-unslop": {
+      "commit": "37692481effc68b1f66597e23d88900a35495970",
+      "computedHash": "14c99266e4a88a7a30a2e927c410461a2413e57430238fca0fb97eacda68a3c2",
+      "skillPath": "skills/design/charles-unslop/SKILL.md",
+      "source": "LemonFace0309/charles-skills",
+      "sourceType": "github"
+    },
+    "charles-ux-animation": {
+      "commit": "37692481effc68b1f66597e23d88900a35495970",
+      "computedHash": "9e5075a8759ba1c232c7b1b1f46199deb6dd1f70fe10ce96bc1d964478ba33ad",
+      "skillPath": "skills/drops/charles-ux-animation/SKILL.md",
+      "source": "LemonFace0309/charles-skills",
+      "sourceType": "github"
+    },
+    "diagram-design": {
+      "commit": "0eeda75a708f419560d5e032693618bb9954f17b",
+      "computedHash": "f5f88973e37f06c0f73afed09341205aa7175c45e41dac1259868428e77bf6bb",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github"
+    },
+    "hallmark": {
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "computedHash": "e5d4ee5cf0af2dcc81a23ef49b587fbfd71236ff9f9df9da12d3bf347e26e572",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "Nutlope/hallmark",
+      "sourceType": "github"
+    },
+    "security-audit": {
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5",
+      "skillPath": "skills/security-audit/SKILL.md",
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,16 @@
+{
+  "name": "turnstile",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "keys:new": "node scripts/keys-new.mjs",
+    "fund:check": "node scripts/fund-check.mjs"
+  },
+  "dependencies": {
+    "@qorechain/rdk": "0.9.0",
+    "@qorechain/qoreseal": "0.1.0",
+    "@cosmjs/crypto": "0.39.0"
+  }
+}
