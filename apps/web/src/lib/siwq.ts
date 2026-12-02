@@ -20,15 +20,16 @@ export async function issueMessage(address: string, host: string, scheme: string
   const nonce = randomBytes(9).toString("base64url").replace(/[^A-Za-z0-9]/g, "a").slice(0, 12);
   const issuedAt = new Date().toISOString().replace(/\.\d+Z$/, "Z"), expirationTime = new Date(Date.now() + 5 * 60_000).toISOString().replace(/\.\d+Z$/, "Z");
   const message = createSiwqMessage({ domain: host, scheme, address, statement: "Sign in to Turnstile. This only proves you control this QoreChain account; it moves no funds.", uri: `${scheme}://${host}`, chainId: CHAIN_ID, nonce, issuedAt, expirationTime });
-  await db().execute(sql`insert into idempotency_keys (key, scope, request_hash, response) values (${"siwq:" + nonce}, 'siwq', ${createHash("sha256").update(address).digest()}, ${JSON.stringify({ address, expirationTime })}::jsonb)`);
+  await db().execute(sql`insert into idempotency_keys (key, scope, request_hash, response) values (${"siwq:" + nonce}, 'siwq', ${createHash("sha256").update(address).digest()}, ${JSON.stringify({ address, expirationTime, messageHash: createHash('sha256').update(message).digest('hex') })}::jsonb)`);
   return { message, nonce, issuedAt, expirationTime, domain: host };
 }
 
 export async function verifySignIn(a: { address: string; message: string; signature: SiwqSignature; host: string }) {
   const parsed = parseSiwqMessage(a.message);
-  const row = (await db().execute(sql`delete from idempotency_keys where key=${"siwq:" + parsed.nonce} and scope='siwq' returning response`)).rows[0] as { response: { address: string } } | undefined; // single use
+  const row = (await db().execute(sql`delete from idempotency_keys where key=${"siwq:" + parsed.nonce} and scope='siwq' returning response`)).rows[0] as { response: { address: string; messageHash?: string } } | undefined; // single use
   if (!row) throw new Error("unknown or already used nonce");
   if (row.response.address !== a.address) throw new Error("nonce was issued for a different address");
+  if (row.response.messageHash !== createHash("sha256").update(a.message).digest("hex")) throw new Error("the message is not the one that was issued"); // exact text only
   const f = await verifySiwqWithChain({ rest: REST_URL, address: a.address, message: a.message, signature: a.signature, domain: a.host, nonce: parsed.nonce, chainId: CHAIN_ID, requirePq: true });
   return { address: f.address, possessionProven: f.possessionProven };
 }
