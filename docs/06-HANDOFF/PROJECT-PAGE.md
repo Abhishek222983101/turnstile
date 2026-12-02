@@ -21,11 +21,11 @@ last_updated: 2026-12-03
 ```
 qor14hk7glhlegyyhl3lszwyp82jyuvl8a7aszy49p
 qor19zm77w2lndkdy0lupj7uvyz466vqngz828ksdy
-qor13wv2fh68ka9f2vdf6v8npcjuxjg56zjh2s6fle
+qor1jj5lj3cvjhccsses383088faanajgf6a5mlhsh
 qor1auezlu066x7eqqa6zdnjhpylfxlsvxlp05yamh
 qor1q8dh6c536cas2zcfhg3pwz27fv4yqq5aqfn0gp
 ```
-operator · watchtower · facilitator · seller-rating · buyer-a. The EVM contract `0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0` and its deployer `0x94A9F9470C95f188433089e2F39D3DeCFb24275d` (qor1jj5lj3cvjhccsses383088faanajgf6a5mlhsh) are in the description and README; the rest of our accounts are listed in `PROOF.md` and `docs/03-SYSTEM/CANON.md`.
+operator · watchtower · EVM deployer · seller-rating · buyer-a (sent the IBC transfer). The EVM contract `0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0` and its deployer `0x94A9F9470C95f188433089e2F39D3DeCFb24275d` (qor1jj5lj3cvjhccsses383088faanajgf6a5mlhsh) are in the description and README; the rest of our accounts are listed in `PROOF.md` and `docs/03-SYSTEM/CANON.md`.
 
 **Kits to tick (all imported and used):** RDK · QoreSeal · QoreSign · QoreScan (cbom.json, CI) · wallet-adapter (the QoreX deposit page). Do **not** tick the MCP kit or create-qorechain-dapp (not used).
 
@@ -44,3 +44,7 @@ TypeScript monorepo: x402 binding, seller middleware, buyer SDK/CLI, facilitator
 After saving, press **Check again**.
 
 Demo video (2:15, unlisted): https://www.youtube.com/watch?v=iiFPC542Xms
+
+
+## As saved on 3 Dec 05:20 IST
+Kits verified on the public page: RDK, QoreSeal, QoreSign, QoreScan, Wallet adapter. Network features verified: EVM window, hybrid ML-DSA-87 transactions, IBC, PQC key registration, QoreScan, QoreSeal and the key registry, RDK rollup. Declared: Sign In With QoreChain, Solidity PQC key status, Solidity PQC signature check. Video: https://youtu.be/iiFPC542Xms
