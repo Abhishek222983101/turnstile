@@ -242,7 +242,7 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | Public repo `github.com/Abhishek222983101/turnstile`, commits after 4 Nov only | agent | ✅ |
 | LICENSE (Apache-2.0) | agent | ✅ |
 | README with credits for every kit, template, workshop code and inspiration | agent | ✅ |
-| PROOF.md, LIMITS.md, THREAT_MODEL.md, AI_USAGE.md, SECURITY.md, CI | agent | ✅ (`cbom.json` waits for the owner to approve the QoreScan binary download) |
+| PROOF.md, LIMITS.md, THREAT_MODEL.md, AI_USAGE.md, SECURITY.md, CI | agent | ✅ and `cbom.json` (QoreScan, approved by the owner) |
 | `llms.txt` + `AGENTS.md` for reviewer agents | agent | ✅ |
 | Live URL (Vercel) + services (Railway) | agent | ✅ |
 | Cover image 16:9 ≥ 1200×675 | agent + owner | ✅ |

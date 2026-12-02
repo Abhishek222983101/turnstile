@@ -27,7 +27,7 @@ qor1q8dh6c536cas2zcfhg3pwz27fv4yqq5aqfn0gp
 ```
 operator · watchtower · facilitator · seller-rating · buyer-a. The EVM contract `0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0` and its deployer `0x94A9F9470C95f188433089e2F39D3DeCFb24275d` (qor1jj5lj3cvjhccsses383088faanajgf6a5mlhsh) are in the description and README; the rest of our accounts are listed in `PROOF.md` and `docs/03-SYSTEM/CANON.md`.
 
-**Kits to tick (all imported and used):** RDK · QoreSeal · QoreSign. Do **not** tick QoreScan, MCP kit, wallet-adapter or create-qorechain-dapp (not used).
+**Kits to tick (all imported and used):** RDK · QoreSeal · QoreSign · QoreScan (cbom.json, CI) · wallet-adapter (the QoreX deposit page). Do **not** tick the MCP kit or create-qorechain-dapp (not used).
 
 **Network features to tick (each has a transaction from a listed address):** RDK rollup · hybrid secp256k1 + ML-DSA-87 transactions · PQC key registration · ML-KEM key registry. Solidity PQC verify is checked by hand: it is explained in the README and `contracts/`.
 

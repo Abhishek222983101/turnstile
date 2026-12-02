@@ -26,7 +26,7 @@ Honest by construction. Each line says what is true today, with where to see it.
 - **QoreX deposit page (`/app/deposit`)**: it builds the `MsgDepositToRollup` message and hands it to the QoreX extension (wallet-adapter `qorexSignAndBroadcast`). We detect the extension and build the message, but a deposit needs the wallet owner's approval inside QoreX, so we have not completed one ourselves. The same message type is proven on chain by our own deposits (E-04).
 
 ## Not built
-- **QoreScan crypto inventory (CBOM)**: the tool downloads and runs a release binary on first use; not run without the owner's approval.
+- Nothing from the QoreChain-track plan is left unbuilt except what is listed here. QoreScan was run with the owner's approval: see `cbom.json`.
 - **Facilitator fee split** (a separate fee for the facilitator inside the quote): not implemented. A single payment's price (0.12 QOR) is set to cover the posting cost instead.
 - **Hosted x402-MCP charging server**: our MCP server (stdio) pays for tools from the user's own account; it does not charge MCP callers.
 - **IBC to Osmosis in production use**: one real exit was sent and arrived (E-22); there is no UI for it and no automation.

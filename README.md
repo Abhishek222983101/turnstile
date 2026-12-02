@@ -39,6 +39,7 @@ flowchart LR
 | **Sign In With QoreChain** for sellers and buyers + seller dashboard (SIWQ v1, key checked against the chain) | `apps/web/src/lib/siwq.ts`, `/app/seller` | [sign in](https://turnstile-seven.vercel.app/app/seller) · CLI: `turnstile login --role seller-rating` |
 | **IBC exit** to Osmosis testnet (QoreChain channel-1 ↔ channel-11870) | `scripts/ibc-exit.mjs` | E-22: arrived on `osmo-test-5` |
 | **QoreX deposit** (message built here, signed in your wallet) | `/app/deposit` | [page](https://turnstile-seven.vercel.app/app/deposit) |
+| **Crypto inventory (CBOM)** by QoreScan: 48 components, ML-DSA-87 and ML-KEM-1024 included | [`cbom.json`](cbom.json) | CI job `cbom` |
 | Automated demo traffic from our own buyers (disclosed in [`LIMITS.md`](LIMITS.md)) | `services/traffic` | numbers on [/app/overview](https://turnstile-seven.vercel.app/app/overview) |
 | Website + read API (`/api/v1`) | `apps/web` | https://turnstile-seven.vercel.app |
 
@@ -74,7 +75,7 @@ Use it from an AI assistant: `claude mcp add turnstile -- pnpm --filter @turnsti
 - A single payment takes about 10 s (it waits for on-chain inclusion); a session call takes about 1.3 s. A single payment costs 0.12 QOR so it covers its ~0.1 QOR posting cost; a session call costs 0.002 QOR.
 - Some traffic is **automated demo traffic from our own buyers** (sessions and small withdrawals); single payments come from the playground, the CLI and tests. Our sellers, buyers and watchtower are ours; testnet only.
 - Our own watchtower did not win the drill challenge. 
-- Built but not exercised by us: the QoreX deposit page (needs the wallet owner to approve in QoreX). Not built: the QoreScan inventory (needs a binary download we have not approved), a facilitator fee split.
+- Built but not exercised by us: the QoreX deposit page (needs the wallet owner to approve in QoreX). Not built: a facilitator fee split.
 
 ## Docs
 [`docs/OVERVIEW.md`](docs/OVERVIEW.md) (plain words) · [`SYSTEM-ARCHITECTURE`](docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md) · [`TRD`](docs/03-SYSTEM/TRD.md) · [`DATA-MODEL`](docs/03-SYSTEM/DATA-MODEL.md) · [`API`](docs/03-SYSTEM/API.md) · [`THREAT-MODEL`](docs/03-SYSTEM/THREAT-MODEL.md) · [`BUILD-PLAN`](docs/04-DELIVERY/BUILD-PLAN.md) · [`DECISIONS`](docs/04-DELIVERY/DECISIONS.md)

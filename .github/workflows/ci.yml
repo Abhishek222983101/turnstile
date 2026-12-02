@@ -17,3 +17,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
       - run: cd contracts && forge test
+  cbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # QoreScan (QoreChain's own tool) downloads its release binary and checks the SHA-256 pinned in the npm package
+      - run: npx qorescan solidity contracts/src --out cbom-solidity.json
+      - uses: actions/upload-artifact@v4
+        with: { name: cbom-solidity, path: cbom-solidity.json }
