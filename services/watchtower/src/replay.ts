@@ -32,7 +32,7 @@ export class RollupWatch {
   private again = false;
   constructor(d: WatchDeps, id: string, ours: boolean, canChallenge: boolean) {
     this.d = d; this.id = id; this.ours = ours; this.canChallenge = canChallenge;
-    this.replayer = new RollupReplayer(d.rest, { chainId: d.chainId, rollupId: id });
+    this.replayer = new RollupReplayer(d.rest, { chainId: d.chainId, rollupId: id }, { restUrl: d.restUrl });
   }
 
   private lastWarm = 0;

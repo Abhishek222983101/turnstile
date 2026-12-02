@@ -2,7 +2,7 @@
 // One implementation shared by the facilitator (effective state before posting), operator (batch
 // planning cross-check) and watchtower (independent verification). Never uses transitionRootValidator.
 import {
-  QledgerLedger, executeQledger, fetchQledgerEntries, qledgerAccumulate, bytesToHex,
+  QledgerLedger, executeQledger, fetchQledgerEntries, qledgerAccumulate, bytesToHex, postedDataHash,
   type QledgerEntry, type QledgerResult, type QledgerWithdrawal, type RestClient, type BatchView,
 } from "@qorechain/rdk";
 
@@ -51,18 +51,60 @@ export class RollupReplayer {
   withdrawals = new Map<number, QledgerWithdrawal[]>();
   private rest: RestClient;
   readonly env: ReplayEnv;
-  constructor(rest: RestClient, env: ReplayEnv) { this.rest = rest; this.env = env; } // no parameter properties: plain `node` strips types
+  /** reads the transactions of one block (REST `/cosmos/tx/v1beta1/txs/block/{height}`); injectable for tests */
+  private blockTxs: (height: number) => Promise<{ messages: Record<string, unknown>[] }[]>;
+  constructor(rest: RestClient, env: ReplayEnv, o: { restUrl?: string; blockTxs?: (height: number) => Promise<{ messages: Record<string, unknown>[] }[]> } = {}) { // no parameter properties: plain `node` strips types
+    this.rest = rest; this.env = env;
+    this.blockTxs = o.blockTxs ?? (async (h) => {
+      if (!o.restUrl) throw new Error("no restUrl for block reads");
+      const j = (await (await fetch(`${o.restUrl}/cosmos/tx/v1beta1/txs/block/${h}`, { signal: AbortSignal.timeout(8000) })).json()) as { txs?: { body?: { messages?: Record<string, unknown>[] } }[] };
+      return (j.txs ?? []).map((t) => ({ messages: t.body?.messages ?? [] }));
+    });
+  }
+
+  /** New inbox entries one by one: the posted-data view gives height, poster, payload hash and the accumulator at that sequence; the payload is read from that block only. */
+  async incremental(from: number, to: number, accFrom: string): Promise<QledgerEntry[]> {
+    const out: QledgerEntry[] = [], blocks = new Map<number, Promise<{ messages: Record<string, unknown>[] }[]>>();
+    let acc = accFrom, want = "";
+    const seqs = Array.from({ length: Math.max(0, to - from) }, (_, i) => from + 1 + i);
+    const views = await Promise.all(seqs.map((seq) => this.rest.getPostedData(this.env.rollupId, seq))); // in parallel: they are independent reads
+    for (const pv of views) if (!blocks.has(pv.height)) blocks.set(pv.height, this.blockTxs(pv.height));
+    for (const pv of views) {
+      const seq = pv.sequence, txs = await blocks.get(pv.height)!;
+      let payload: Uint8Array | undefined;
+      for (const t of txs) for (const m of t.messages) {
+        if (m["@type"] !== "/qorechain.rdk.v1.MsgPostRollupData" || String(m.poster) !== pv.poster) continue;
+        const d = Uint8Array.from(Buffer.from(String(m.data ?? ""), "base64"));
+        if (bytesToHex(postedDataHash(d)).toLowerCase() === pv.dataHash.replace(/^0x/, "").toLowerCase()) payload = d;
+      }
+      if (!payload) throw new Error(`entry ${seq}: payload not found in block ${pv.height} (a deposit, or not indexed yet)`);
+      out.push({ height: pv.height, poster: pv.poster, payload });
+      want = pv.inboxAcc;
+    }
+    if (out.length) {
+      const got = hex(qledgerAccumulate({ ...this.env, from, accFrom: acc, entries: out }));
+      if (got !== norm(want)) throw new Error("incremental read does not match the chain's accumulator");
+    }
+    void acc; return out;
+  }
 
   // Prefetch: entries after inbox sequence `pf.base`, already read and accumulator-checked, so a new batch is judged from memory instead of a
   // full transaction-index search on the critical path. `pf.acc` is the accumulator after the last prefetched entry.
   private pf: { base: number; baseAcc: string; seq: number; acc: string; entries: QledgerEntry[] } = { base: 0, baseAcc: "", seq: 0, acc: "", entries: [] };
   private pfLock: Promise<unknown> = Promise.resolve();
+  private lastFull = 0;
   prefetchedSeq() { return this.pf.seq; }
   /** Read inbox entries up to `headSeq` into memory. Safe to call on every block; never overlaps itself; a failure only means the next batch is fetched the slow way. */
   prefetch(headSeq: number): Promise<number> {
     const run = this.pfLock.then(async () => {
       if (headSeq <= this.pf.seq) return 0;
-      const from = this.pf.seq, entries = await fetchQledgerEntries(this.rest, { ...this.env, from, to: headSeq, accFrom: this.pf.acc });
+      const from = this.pf.seq;
+      let entries: QledgerEntry[];
+      try { entries = await this.incremental(from, headSeq, this.pf.acc); }
+      catch { // anything unusual (a deposit entry, a block not indexed yet): the full search, at most once per 30 s
+        if (Date.now() - this.lastFull < 30_000) return 0;
+        this.lastFull = Date.now(); entries = await fetchQledgerEntries(this.rest, { ...this.env, from, to: headSeq, accFrom: this.pf.acc });
+      }
       this.pf = { ...this.pf, seq: headSeq, acc: hex(qledgerAccumulate({ ...this.env, from, accFrom: this.pf.acc, entries })), entries: [...this.pf.entries, ...entries] };
       return entries.length;
     });
