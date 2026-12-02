@@ -8,6 +8,13 @@
       "when": 1796211073227,
       "tag": "0000_windy_mysterio",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796214005707,
+      "tag": "0001_icy_thing",
+      "breakpoints": true
     }
   ]
 }

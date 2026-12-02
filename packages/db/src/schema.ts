@@ -129,3 +129,8 @@ export const kemKeys = pgTable("kem_keys", {
   address: text("address").primaryKey(), algorithmId: integer("algorithm_id").notNull().default(2), publicKey: bytea("public_key").notNull(),
   fingerprint: bytea("fingerprint").notNull(), fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
+// T-19 (D-19): rollup account ↔ qor1 owner of the KEM key. First link per account wins; never updated.
+export const buyerLinks = pgTable("buyer_links", {
+  accountId: bytea("account_id").primaryKey(), address: text("address").notNull(), linkSig: jsonb("link_sig").notNull(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("buyer_links_address").on(t.address)]);
