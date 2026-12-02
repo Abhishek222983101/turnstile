@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Two surfaces, one product:
+ *  - the site is night-shift navy (the port at night, the globe)
+ *  - the readiness pack is a paper document laid on it (.paper scope)
+ * Saffron (--brand) is the only accent: the primary action and money.
+ */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --ink: #09090b;
+  --ink-muted: #5f6068;
+  --hairline: rgb(9 9 11 / 0.07);
+  --hairline-strong: rgb(9 9 11 / 0.13);
+  --brand: #09090b;
+  --brand-hover: #27272a;
+  --brand-ink: #ffffff;
+  --brand-soft: rgb(9 9 11 / 0.05);
+  --good: #0f7b4b;
+  --good-soft: rgb(15 123 75 / 0.09);
+  --warn: #92560a;
+  --warn-soft: rgb(180 110 20 / 0.1);
+  --risk: #c2261b;
+  --risk-soft: rgb(194 38 27 / 0.07);
+  --stamp: #1f47b8;
+  --signal: #1d3cff;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* shadcn contract */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--risk);
+  --border: var(--hairline-strong);
+  --input: var(--hairline-strong);
+  --ring: var(--ink);
+  --radius: 0.625rem;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0b0c;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --ink: #ededef;
+  --ink-muted: #a1a1aa;
+  --hairline: rgb(237 237 239 / 0.08);
+  --hairline-strong: rgb(237 237 239 / 0.14);
+  --brand: #ededef;
+  --brand-hover: #ffffff;
+  --brand-ink: #0b0b0c;
+  --brand-soft: rgb(237 237 239 / 0.06);
+  --good: #3fd08f;
+  --good-soft: rgb(63 208 143 / 0.12);
+  --warn: #f0b44a;
+  --warn-soft: rgb(240 180 74 / 0.12);
+  --risk: #f4766a;
+  --risk-soft: rgb(244 118 106 / 0.12);
+  --stamp: #9bb2f4;
+  --signal: #7d93ff;
+  color-scheme: dark;
+}
+
+/* The readiness pack: a crisp document sheet, always paper-light (a document on the desk). */
+.paper,
+.dark .paper {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f6f6f7;
+  --ink: #09090b;
+  --ink-muted: #5f6068;
+  --hairline: rgb(9 9 11 / 0.07);
+  --hairline-strong: rgb(9 9 11 / 0.13);
+  --brand: #09090b;
+  --brand-hover: #27272a;
+  --brand-ink: #ffffff;
+  --good: #0f7b4b;
+  --good-soft: rgb(15 123 75 / 0.09);
+  --warn: #92560a;
+  --warn-soft: rgb(180 110 20 / 0.1);
+  --risk: #c2261b;
+  --risk-soft: rgb(194 38 27 / 0.07);
+  --stamp: #1f47b8;
+  --foreground: #09090b;
+  --muted-foreground: #5f6068;
+  --card: #ffffff;
+  --border: rgb(9 9 11 / 0.13);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted-ink: var(--ink-muted);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-stamp: var(--stamp);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --color-signal: var(--signal);
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --ease-out-soft: var(--ease);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --animate-marquee: marquee var(--duration) infinite linear;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    background: var(--bg);
+    scroll-behavior: smooth;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-variation-settings: "ROND" 12;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Editorial serif for page and section headlines. */
+.font-display,
+h1.display,
+h2.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+
+
+/* Step progress bar: fills over the step's duration, then the next step starts. */
+@keyframes dg-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.dg-fill {
+  animation-name: dg-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+/* Wires: dashes travel along the path while a wire is live. */
+@keyframes dg-flow {
+  to { stroke-dashoffset: -20; }
+}
+.dg-wire-live {
+  stroke-dasharray: 5 5;
+  animation: dg-flow 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dg-wire-live { animation: none; }
+}
+
+@keyframes dg-fill-y {
+  from { height: 0; }
+  to { height: 100%; }
+}
+.dg-fill-y {
+  animation-name: dg-fill-y;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Mobile app drawer slides in from the left. */
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.drawer-in { animation: drawer-in 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .drawer-in, .fade-in { animation: none; }
+}

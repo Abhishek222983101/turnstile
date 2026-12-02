@@ -1,10 +1,28 @@
-// services/indexer — see docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md §8. Health endpoint only until its build phase.
+// services/indexer: keeps Neon in step with QoreChain (docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md §8.10). Loop every 15 s; /health reports lag.
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { loadEnv } from "@turnstile/core";
+import { loadEnv, ops } from "@turnstile/core";
+import { db } from "@turnstile/db";
+import { cycle, type CycleResult } from "./reconcile.ts";
 
 const env = loadEnv();
-const app = new Hono();
+const log = ops.makeLogger("indexer");
+const { rest } = ops.chainReader({ rest: env.QORE_REST });
+const d = db();
 const startedAt = new Date().toISOString();
-app.get("/health", (c) => c.json({ service: "indexer", ok: true, rollupId: env.ROLLUP_ID, network: env.QORE_CHAIN_ID, startedAt }));
-serve({ fetch: app.fetch, port: env.PORT }, (i) => console.log(`indexer listening on :${i.port}`));
+let last: (CycleResult & { at: string; ms: number }) | undefined; let lastError: string | undefined;
+
+async function run() {
+  const t0 = Date.now();
+  try {
+    const r = await cycle({ d, rest, restUrl: env.QORE_REST, rollupId: env.ROLLUP_ID, log: (e) => log.info(e) });
+    last = { ...r, at: new Date().toISOString(), ms: Date.now() - t0 }; lastError = undefined;
+    log.info({ event: "indexed", ...r, ms: last.ms });
+  } catch (e) { lastError = ops.errText(e); log.error({ event: "index_error", err: lastError }); }
+}
+await run();
+setInterval(run, 15_000);
+
+const app = new Hono();
+app.get("/health", (c) => c.json({ service: "indexer", ok: !lastError && !!last && Date.now() - Date.parse(last.at) < 60_000, rollupId: env.ROLLUP_ID, startedAt, last, lastError }));
+serve({ fetch: app.fetch, port: env.PORT }, (i) => log.info({ event: "listening", port: i.port }));
