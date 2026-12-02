@@ -26,6 +26,15 @@ export function createSellersApp(o: AppOpts) {
     { slug: "oracle", route: "GET /v1/oracle/:query", priceUqor: o.setups.oracle.priceUqor, seller: o.setups.oracle.address, payTo: o.setups.oracle.payTo, queries: ORACLE_QUERIES, example: "/v1/oracle/params" },
   ] }));
 
+  // P4.1 sessions: open, inspect, close (the seller redeems the last voucher on close)
+  const mgr = (slug: string) => (o.setups as Record<string, SellerSetup>)[slug]?.seller.cfg.sessions;
+  app.post("/v1/session/:slug", async (c) => { const m = mgr(c.req.param("slug")); if (!m) return c.json({ error: { code: "not_found", message: "unknown seller" } }, 404);
+    const b = await c.req.json().catch(() => null); if (!b) return c.json({ error: { code: "bad_request", message: "JSON body required" } }, 400);
+    const r = await m.open(b); return r.error ? c.json({ error: r.error }, r.status as 400 | 402 | 403) : c.json(r.terms!, 200); });
+  app.post("/v1/session/:slug/:id/close", async (c) => { const m = mgr(c.req.param("slug")); if (!m) return c.json({ error: { code: "not_found", message: "unknown seller" } }, 404);
+    const r = await m.close(c.req.param("id")); return r.error ? c.json({ error: r.error }, r.status as 404 | 502) : c.json({ session: r.session, redeemedTx: r.redeemedTx }, 200); });
+  app.get("/v1/session/:slug/:id", async (c) => { const m = mgr(c.req.param("slug")); const s = m && await m.get(c.req.param("id")); return s ? c.json(s) : c.json({ error: { code: "session_not_found", message: "no such session" } }, 404); });
+
   const spec = (s: SellerSetup, key: string, description: string) => ({ key, priceUqor: s.priceUqor, description });
 
   // API-17 rollup risk rating (buys chain facts from the oracle seller when wired: agent supply chain)

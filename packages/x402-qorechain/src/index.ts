@@ -6,3 +6,4 @@ export * from "./exact/facilitator.ts";
 export * from "./exact/client.ts";
 export * from "./exact/server.ts";
 export * from "./exact/memory.ts";
+export * from "./batch/voucher.ts";

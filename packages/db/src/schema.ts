@@ -60,6 +60,7 @@ export const sessions = pgTable("sessions", {
   payTo: bytea("pay_to").notNull(), creditLimitUqor: uqor("credit_limit_uqor").notNull(), redeemEveryUqor: uqor("redeem_every_uqor").notNull(),
   epoch: integer("epoch").notNull().default(0), epochNonce: nonce("epoch_nonce").notNull(), cumulativeUqor: uqor("cumulative_uqor").notNull().default("0"),
   redeemedUqor: uqor("redeemed_uqor").notNull().default("0"), calls: integer("calls").notNull().default(0), status: sessionStatus("status").notNull().default("opening"),
+  buyer: text("buyer"), priceUqor: uqor("price_uqor").notNull().default("0"),
   fundPostId: uuid("fund_post_id").references(() => inboxPosts.id), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(), createdAt: created(), updatedAt: updated(),
 }, (t) => [check("session_credit", sql`${t.cumulativeUqor} <= ${t.creditLimitUqor} + ${t.redeemEveryUqor}`)]);
 // T-06

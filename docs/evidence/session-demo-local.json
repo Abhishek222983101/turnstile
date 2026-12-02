@@ -1,0 +1,32 @@
+{
+  "summary": {
+    "base": "http://localhost:8482",
+    "slug": "oracle",
+    "role": "buyer-b",
+    "calls": 6,
+    "sessionId": "9e410a83-559f-43a4-90ec-2b730a9ba348",
+    "sessionAccount": "3365f40a44f5c56ead6c2c73509f2be4763a1da0297f7a7de246c85c430f63f0",
+    "priceUqor": "2000",
+    "fundTx": "68B9935565ACEC94C753D38AECDDB11B4B2AA9EAE4CBD37AB898EF82894CF719",
+    "openMs": 15007,
+    "callP50ms": 593,
+    "callP95ms": 711,
+    "redeemedUqor": "12000",
+    "closeRedeemTx": "38FA719E6557B4DC15C7CF3DC9A6023CFCF856077520F62464F4A53230578C72",
+    "at": "2026-12-02T13:59:02.412Z"
+  },
+  "steps": [
+    {
+      "k": "funded",
+      "tx": "68B9935565ACEC94C753D38AECDDB11B4B2AA9EAE4CBD37AB898EF82894CF719",
+      "ms": 5867,
+      "amountUqor": "200000"
+    },
+    {
+      "k": "opened",
+      "sessionId": "9e410a83-559f-43a4-90ec-2b730a9ba348",
+      "creditLimitUqor": "200000",
+      "priceUqor": "2000"
+    }
+  ]
+}

@@ -18,13 +18,14 @@ export class PaymentFailed extends Error { constructor(readonly status: number, 
 export class Buyer {
   readonly key: RoleKey; readonly account: ReturnType<typeof l2Account>; readonly spend: Spend;
   private o: Required<Pick<BuyerOpts, "restUrl" | "rollupId" | "chainId">> & BuyerOpts;
-  private keys: ReturnType<typeof sealKeys>; private identity: ReturnType<typeof messageSigner>;
+  readonly keys: ReturnType<typeof sealKeys>; readonly identity: ReturnType<typeof messageSigner>; readonly cfg: { restUrl: string; rollupId: string; chainId: string; facilitatorUrl: string };
   private f: typeof fetch;
   constructor(o: BuyerOpts = {}) {
     this.key = o.key ?? loadRoleKey(o.role ?? "buyer-a");
     this.account = l2Account(this.key); this.keys = sealKeys(this.key); this.identity = messageSigner(this.key);
     this.o = { restUrl: "https://api-testnet.qore.host", rollupId: "turnstile-1", chainId: CHAIN_ID, ...o };
     this.spend = new Spend(o.policy); this.f = o.fetch ?? fetch;
+    this.cfg = { restUrl: this.o.restUrl, rollupId: this.o.rollupId, chainId: this.o.chainId, facilitatorUrl: process.env.FACILITATOR_URL ?? "https://facilitator-production-7f4aa7c5.up.railway.app" };
   }
 
   async fetch(url: string, init: RequestInit = {}): Promise<PaidResult> {

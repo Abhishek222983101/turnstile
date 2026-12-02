@@ -20,8 +20,15 @@ export function honoPaid(seller: Seller, route: RouteSpec, handler: Handler1, pr
     const r = await toRequest1(c);
     const challenge = async (error?: string, status: 402 | 409 = 402, extra?: Record<string, unknown>) => {
       const ch = await seller.challenge(r, route, error);
-      return c.json({ error: error ?? "payment_required", message: error ? undefined : "payment required", ...extra, accepts: ch.required.accepts }, status, { [HEADER_REQUIRED]: encodePaymentRequiredHeader(ch.required), ...expose });
+      return c.json({ error: error ?? "payment_required", message: error ? undefined : "payment required", ...extra, ...(seller.cfg.sessions && seller.cfg.sessionOpenUrl ? { sessions: { open: seller.cfg.sessionOpenUrl, priceUqor: seller.cfg.sessions.cfg.priceUqor.toString(), note: "open a session to pay per call with vouchers; one settlement post per epoch" } } : {}), accepts: ch.required.accepts }, status, { [HEADER_REQUIRED]: encodePaymentRequiredHeader(ch.required), ...expose });
     };
+    const sid = c.req.header("x-turnstile-session"), vch = c.req.header("x-turnstile-voucher");
+    if (sid && vch && seller.cfg.sessions) {
+      const o = await seller.cfg.sessions.call(sid, vch, r, () => handler(c, { paymentId: "", quoteId: sid, payer: "", buyer: "", amount: route.priceUqor, tx: "" }));
+      if (o.kind === "refused") return c.json({ error: o.reason, message: o.message, expectedCumulative: o.expectedCumulative, session: o.session }, o.status as 400 | 402 | 404 | 409);
+      if (o.kind === "failed") return c.json({ error: "answer_failed", message: o.message }, o.status as 502);
+      return c.json({ ...o.sealed, payment: { paymentId: o.paymentId, quoteId: sid, transaction: "" }, session: o.session }, 200, { ...expose });
+    }
     const header = c.req.header(HEADER_SIGNATURE);
     if (!header) return challenge();
     let payload;

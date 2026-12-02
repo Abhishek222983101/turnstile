@@ -17,6 +17,10 @@ export interface SellerConfig {
   quotes: QuoteStore; log: Logger;
   /** seal usage records into the inbox for the first N paid calls of this process (each costs one post); 0 = never */
   usageRecords?: { max: number; sellerMlkemPublicKey: Uint8Array };
+  /** batch-settlement sessions (P4.1); when set, a request with X-Turnstile-Session + X-Turnstile-Voucher is served without a chain round trip */
+  sessions?: import("./sessions.ts").SessionManager;
+  /** public URL where a session can be opened for this seller; advertised in the 402 body */
+  sessionOpenUrl?: string;
   now?: () => number;
 }
 export interface RouteSpec { key: string; priceUqor: string; description: string; mimeType?: string }
