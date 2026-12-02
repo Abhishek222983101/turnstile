@@ -10,7 +10,7 @@ const t0 = Date.now(), steps = [];
 const s = await BuyerSession.open(buyer, base, slug, { creditUqor: 200_000n, onStep: (k, d) => { steps.push({ k, ...d }); console.log(k, JSON.stringify(d)); } });
 const openMs = Date.now() - t0, times = [];
 for (let i = 0; i < Number(n); i++) { const r = await s.fetch(path); times.push(r.ms.total); if (i % 10 === 9 || i === 0) console.log(`call ${i + 1}: ${r.ms.total} ms · cumulative ${r.session.cumulative} · epoch ${r.session.epoch}`); }
-const closed = await s.close();
+const closed = await s.closeAndSweep(); console.log("swept back:", JSON.stringify(closed.swept));
 times.sort((a, b) => a - b);
 const summary = { base, slug, role, calls: Number(n), sessionId: s.terms.sessionId, sessionAccount: s.terms.sessionAccount, priceUqor: s.terms.priceUqor, fundTx: s.fundTx, openMs, callP50ms: times[Math.floor(times.length / 2)], callP95ms: times[Math.floor(times.length * 0.95)], redeemedUqor: closed.session.redeemedUqor, closeRedeemTx: closed.redeemedTx, at: new Date().toISOString() };
 writeFileSync(out, JSON.stringify({ summary, steps }, null, 2)); console.log(summary);

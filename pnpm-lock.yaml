@@ -30,6 +30,9 @@ importers:
         specifier: 2.33.0
         version: 2.33.0
     devDependencies:
+      '@qorechain/qorescan':
+        specifier: 0.1.0
+        version: 0.1.0
       '@types/node':
         specifier: ^22
         version: 22.20.7
@@ -117,6 +120,9 @@ importers:
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.3
+      viem:
+        specifier: 2.58.8
+        version: 2.58.8(typescript@6.0.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -463,6 +469,34 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  services/traffic:
+    dependencies:
+      '@hono/node-server':
+        specifier: 2.1.11
+        version: 2.1.11(hono@4.13.23)
+      '@qorechain/rdk':
+        specifier: 0.9.0
+        version: 0.9.0(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
+      '@turnstile/buyer':
+        specifier: workspace:*
+        version: link:../../packages/buyer
+      '@turnstile/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      hono:
+        specifier: 4.13.23
+        version: 4.13.23
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
     devDependencies:
       '@types/node':
         specifier: ^22
@@ -1582,6 +1616,11 @@ packages:
   '@qorechain/pqc@0.2.3':
     resolution: {integrity: sha512-YLzcfwkeq9mCyTcFf/BQFB7dsNIkyFcUluByp1zrJ7SRAkPj8cwPmv7jtw5Xeh7K80FgwzlvtBeZb/dzzknWZA==}
     engines: {node: '>=18'}
+
+  '@qorechain/qorescan@0.1.0':
+    resolution: {integrity: sha512-PIewGe1NoeqggtGrsQ0rOOyWn4vnUoBVZpMlSZnb/udBlbCvyWDwDZ41QvBu6B6+9SYKPGnTpjOmGk11hyipIg==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   '@qorechain/qoreseal@0.1.0':
     resolution: {integrity: sha512-OBUwTVsibzTH/zOpqT6lkq7mH/dCg9zV4hSw3tEMUttt3Jb4BqF4BF6/DsZqzSY1+joPusm3gRutx17kV+Hb5w==}
@@ -4965,6 +5004,8 @@ snapshots:
     dependencies:
       '@noble/hashes': 2.4.0
       '@noble/post-quantum': 0.7.1
+
+  '@qorechain/qorescan@0.1.0': {}
 
   '@qorechain/qoreseal@0.1.0':
     dependencies:

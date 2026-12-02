@@ -25,8 +25,8 @@ export default async function Overview() {
       <Frame inner="py-12 md:py-16">
         <Architecture health={health} caption={<>Green = answering its health endpoint just now. Click a box for the page behind it. The <Link className="underline" href="/app/playground">playground</Link> lights the path of a real payment.</>} />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card k="Paid calls" v={String(t.calls)} sub={`x402 exact payments, ${(Number(t.volumeUqor) / 1e6).toFixed(2)} QOR paid`} />
-          <Card k="Payments vs chain transactions" v={`${t.inboxRows} → ${t.batches}`} sub={`${t.inboxRows} inbox posts settle in ${t.batches} anchored batch transactions (each batch carries up to 64)`} />
+          <Card k="Paid calls" v={String(t.paidCalls)} sub={`${t.calls} single x402 payments (${(Number(t.volumeUqor) / 1e6).toFixed(2)} QOR) + ${t.sessionCalls} session calls in ${t.sessions} sessions (${t.redemptions} redemption posts)`} />
+          <Card k="Calls vs chain transactions" v={`${t.paidCalls} → ${t.inboxRows + t.redemptions}`} sub={`${t.paidCalls} paid calls needed about ${t.inboxRows + t.redemptions} inbox posts and settle in ${t.batches} anchored batch transactions (each batch carries up to 64)`} />
           <Card k="Batches anchored (ML-DSA-87)" v={`${t.anchored}/${t.batches}`} sub={`${t.finalBatches} final after the 1 hour challenge window`} />
           <Card k="Withdrawals executed" v={`${t.withdrawalsExecuted}/${t.withdrawals}`} sub="Merkle proof after the window; a replay is refused on chain" />
           <Card k="Latency per paid call" v={`${(sum.p50ms / 1000).toFixed(1)} s`} sub={`median of ${sum.ok} live calls by 2 buyers (p95 ${(sum.p95ms / 1000).toFixed(1)} s). Measured, not fast yet: posts are serial and each waits ~4 s for inclusion.`} />
@@ -34,6 +34,7 @@ export default async function Overview() {
           <Card k="Challenges on our rollup" v={String(t.challenges)} sub="from the chain's transaction log, including the deliberate drill" />
           <Card k="Index height" v={t.inboxRows ? st.indexerHeight.toLocaleString("en-US") : "—"} sub="last block the indexer reconciled" />
         </div>
+        <p className="mt-6 max-w-[80ch] border border-hairline bg-surface px-4 py-3 text-[13px] leading-6 text-muted-foreground"><strong className="font-medium text-foreground">About these numbers:</strong> the session calls and many withdrawals come from automated demo traffic run by our own buyers so the system keeps moving; single payments come from the playground, the CLI and our tests. It is all real activity on QoreChain testnet, and <a className="underline" href="https://github.com/Abhishek222983101/turnstile/blob/main/LIMITS.md">LIMITS.md</a> says what is ours.</p>
       </Frame>
       <Frame tone="muted" inner="py-12 md:py-16">
         <h2 className="font-display text-[34px] leading-none md:text-[44px]">Latest payments</h2>

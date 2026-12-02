@@ -79,4 +79,25 @@ export class BuyerSession {
     if (!r.ok || !j.session) throw new PaymentFailed(r.status, j);
     return { redeemedTx: j.redeemedTx, session: j.session };
   }
+
+  /** Return whatever is left in the session account to the buyer's main rollup account (a transfer signed by the session key, posted with the
+   *  buyer's own L1 key). Waits until the seller's redemption has been applied, so the transfer uses the account's current nonce. */
+  async sweep(): Promise<{ amountUqor: string; tx?: string }> {
+    const c = this.buyer.cfg, acc = hex(this.account.accountId);
+    let info = { balance: "0", nonce: "0" };
+    for (let i = 0; i < 25; i++) {
+      info = (await (await fetch(`${c.facilitatorUrl}/account/${acc}`)).json()) as { balance: string; nonce: string };
+      if (BigInt(info.nonce) >= this.state.epochNonce) break;   // the redemption(s) of this session are applied
+      await sleep(2000);
+    }
+    const left = BigInt(info.balance);
+    if (left === 0n) return { amountUqor: "0" };
+    const t = signQledgerTx({ chainId: c.chainId, rollupId: c.rollupId, secretKey: this.account.secretKey, publicKey: this.account.publicKey, nonce: BigInt(info.nonce), amount: left, to: this.buyer.account.accountId });
+    const res = await (await connectRoleTx(this.buyer.key)).postRollupData({ rollupId: c.rollupId, data: encodeQledgerTx(t) }, { fee: "auto" });
+    if (res.code !== 0) throw new Error(`sweep failed (code ${res.code})`);
+    return { amountUqor: left.toString(), tx: res.transactionHash };
+  }
+
+  /** close, then return unused credit */
+  async closeAndSweep() { const closed = await this.close(); const swept = await this.sweep().catch((e) => ({ amountUqor: "0", error: String((e as Error).message) })); return { ...closed, swept }; }
 }

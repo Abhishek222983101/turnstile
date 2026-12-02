@@ -48,5 +48,5 @@ export class TurnstileMcp {
   }
   status() { return { account: this.buyer.key.address, mode: this.mode, callsThisProcess: this.calls, spentThisProcessUqor: this.spentUqor.toString(), spentToday: this.buyer.spend.spentToday.toString(), openSessions: [...this.sessions.keys()] }; }
   /** redeem every open session (called on exit) */
-  async closeAll() { const out = []; for (const [k, s] of this.sessions) { try { out.push({ seller: k, ...(await s.close()) }); } catch (e) { out.push({ seller: k, error: String((e as Error).message) }); } } this.sessions.clear(); return out; }
+  async closeAll() { const out = []; for (const [k, s] of this.sessions) { try { out.push({ seller: k, ...(await s.closeAndSweep()) }); } catch (e) { out.push({ seller: k, error: String((e as Error).message) }); } } this.sessions.clear(); return out; }
 }

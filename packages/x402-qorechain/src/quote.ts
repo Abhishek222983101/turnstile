@@ -1,7 +1,7 @@
 // P1.2 — QoreSign ML-DSA-87 signed quotes (TRD §10.3). The quote is the seller's signed promise of price, payee,
 // request and expiry; verified against the seller's ON-CHAIN ML-DSA-87 key, never against a key the seller supplies.
 import { signMessage, verifyMessage, type ClassicalKey, type MessageSignature, type PqKeyPair } from "@qorechain/qoresign";
-import { verifyMessageWithChain } from "@qorechain/qoresign/network";
+import { verifyMessageWithChain, fetchPqKeyStatus } from "@qorechain/qoresign/network";
 import type { PaymentRequirements } from "@x402/core/types";
 import { QuoteSigned, QuoteExtra, canonicalJson, b64, unb64, type InvalidReason } from "@turnstile/core";
 
@@ -17,6 +17,20 @@ export type MessageVerifier = (a: { chainId: string; signer: string; data: strin
 export const chainVerifier = (rest: string): MessageVerifier => async (a) => {
   await verifyMessageWithChain({ rest, chainId: a.chainId, signer: a.signer, data: a.data, signature: a.signature, requirePq: true });
 };
+/** Same check as {@link chainVerifier}, but the signer's ML-DSA-87 key (read from the chain's registry) is cached for `ttlMs`, so a call does not wait for a
+ *  registry lookup each time. The key is still taken from the chain, never from the message; a key rotated within the TTL is picked up when it expires. */
+export function cachedChainVerifier(rest: string, ttlMs = 300_000): MessageVerifier {
+  const cache = new Map<string, { at: number; key: Uint8Array }>();
+  return async (a) => {
+    let hit = cache.get(a.signer);
+    if (!hit || Date.now() - hit.at > ttlMs) {
+      const st = await fetchPqKeyStatus({ rest, address: a.signer });
+      if (!st.registered || !st.publicKey) throw new Error(`${a.signer} has no ML-DSA-87 key on the network`);
+      hit = { at: Date.now(), key: st.publicKey }; cache.set(a.signer, hit);
+    }
+    verifyMessage({ chainId: a.chainId, signer: a.signer, data: a.data, signature: a.signature, pqPublicKey: hit!.key, requirePq: true });
+  };
+}
 /** Test/offline verifier pinned to a known ML-DSA-87 public key (stands in for the registry lookup). */
 export const pinnedVerifier = (pqPublicKey: Uint8Array): MessageVerifier => async (a) =>
   verifyMessage({ chainId: a.chainId, signer: a.signer, data: a.data, signature: a.signature, pqPublicKey, requirePq: true });

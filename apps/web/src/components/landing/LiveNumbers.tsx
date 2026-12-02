@@ -9,7 +9,7 @@ export async function LiveNumbers() {
   if (!st) return <p className="mt-8 border border-hairline bg-surface p-5 text-[14px] text-muted-foreground">The chain index is unreachable right now, so no numbers are shown. Try /api/v1/status.</p>;
   const t = st.totals;
   const cards = [
-    { label: "Paid calls", value: t.calls, sub: `${t.inboxRows} inbox posts indexed`, beam: st.services.watchtower.synced },
+    { label: "Paid calls", value: t.paidCalls, sub: `${t.calls} single payments + ${t.sessionCalls} session calls`, beam: st.services.watchtower.synced },
     { label: "Batches anchored", value: t.anchored, sub: `of ${t.batches} · ${t.finalBatches} final` },
     { label: "Withdrawals executed", value: t.withdrawalsExecuted, sub: `${t.withdrawals} requested` },
     { label: "QOR settled", value: Number(t.volumeUqor) / 1e6, sub: "paid by agents, 6 decimals", decimals: 2 },

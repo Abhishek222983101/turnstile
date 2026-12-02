@@ -7,6 +7,7 @@ import { BadgeCheck, ShieldX, LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Receipt = Record<string, unknown>;
+type Evm = { verified: boolean; contract: string; creatorKey: { registered: boolean; proven: boolean; pubkeyBytes: string }; error?: string };
 type Result = { valid: boolean; mode: string; checks: Record<string, boolean>; explain: string[]; reason?: string };
 
 export function VerifyPanel({ receipts }: { receipts: { receiptId: string; batchIndex: number }[] }) {
@@ -16,12 +17,24 @@ export function VerifyPanel({ receipts }: { receipts: { receiptId: string; batch
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Result>();
   const [err, setErr] = useState<string>();
+  const [evm, setEvm] = useState<Evm>();
+  const [busyEvm, setBusyEvm] = useState(false);
   useEffect(() => {
     if (!id) return;
-    setReceipt(undefined); setRes(undefined);
+    setReceipt(undefined); setRes(undefined); setEvm(undefined);
     fetch(`/api/v1/receipts/${id}`).then((r) => r.json()).then((j) => setReceipt(j.settlement)).catch(() => setErr("could not load the receipt"));
   }, [id]);
 
+  async function verifyEvm() {
+    if (!receipt) return;
+    setBusyEvm(true); setErr(undefined); setEvm(undefined);
+    const body = structuredClone(receipt) as Receipt;
+    if (tamper) { const r = String(body.stateRoot); body.stateRoot = r.slice(0, -1) + (r.endsWith("0") ? "1" : "0"); }
+    try {
+      const r = await fetch("/api/v1/receipts/verify-evm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ receipt: body }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j?.error?.message ?? `HTTP ${r.status}`); setEvm(j);
+    } catch (e) { setErr((e as Error).message); } finally { setBusyEvm(false); }
+  }
   async function verify() {
     if (!receipt) return;
     setBusy(true); setErr(undefined); setRes(undefined);
@@ -49,11 +62,20 @@ export function VerifyPanel({ receipts }: { receipts: { receiptId: string; batch
         <button onClick={verify} disabled={busy || !receipt} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[3px] bg-foreground text-[15px] font-medium text-background hover:opacity-90 disabled:opacity-60">
           {busy ? <><LoaderCircle className="size-4 animate-spin" /> Checking the chain…</> : "Verify on chain"}
         </button>
+        <button onClick={verifyEvm} disabled={busyEvm || !receipt} className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[3px] border border-hairline-strong bg-surface text-[15px] font-medium hover:bg-muted disabled:opacity-60">
+          {busyEvm ? <><LoaderCircle className="size-4 animate-spin" /> Asking the contract…</> : "Verify in Solidity (EVM)"}
+        </button>
         {err && <p role="alert" className="mt-3 text-[13px] text-[var(--risk)]">{err}</p>}
         <p className="mt-3 text-[12px] leading-5 text-muted-foreground">Checked by the RDK's <code className="font-mono">verifySettlementReceipt</code> in chain mode: every field is re-read from QoreChain, so a made-up receipt cannot pass. Also verifiable from the command line and in Solidity (see the proof page).</p>
       </div>
       <div>
-        {!res && <div className="grid h-full min-h-40 place-items-center border border-dashed border-hairline-strong p-6 text-center text-[14px] text-muted-foreground">{receipt ? "Press Verify. Then switch Tamper on and press it again." : "Loading the receipt…"}</div>}
+        {!res && !evm && <div className="grid h-full min-h-40 place-items-center border border-dashed border-hairline-strong p-6 text-center text-[14px] text-muted-foreground">{receipt ? "Press Verify. Then switch Tamper on and press it again." : "Loading the receipt…"}</div>}
+        {evm && (
+          <div className={cn("mb-4 border p-5", evm.verified ? "border-[var(--good)] bg-[var(--good-soft)]" : "border-[var(--risk)] bg-[var(--risk-soft)]")} aria-live="polite" data-testid="evm-result">
+            <p className="flex items-center gap-2 font-display text-[24px] leading-none">{evm.verified ? <><BadgeCheck className="size-5 text-[var(--good)]" /> VALID in Solidity</> : <><ShieldX className="size-5 text-[var(--risk)]" /> NOT VALID in Solidity</>}</p>
+            <p className="mt-3 text-[13px] leading-6">The contract <a className="font-mono text-[12px] underline underline-offset-2" href={`https://dashboard.qorechain.io/explorer/address/${evm.contract}`} target="_blank" rel="noreferrer">{evm.contract.slice(0, 10)}…</a> rebuilt the anchor message from the receipt and checked the creator's ML-DSA-87 signature with the chain's <code className="font-mono">pqcVerify</code> precompile. The creator's key on chain: registered {String(evm.creatorKey.registered)}, possession proven {String(evm.creatorKey.proven)}, {evm.creatorKey.pubkeyBytes} bytes.{evm.error ? ` (${evm.error})` : ""}</p>
+          </div>
+        )}
         {res && (
           <div className={cn("border p-5", res.valid ? "border-[var(--good)] bg-[var(--good-soft)]" : "border-[var(--risk)] bg-[var(--risk-soft)]")} aria-live="polite">
             <p className="flex items-center gap-2 font-display text-[28px] leading-none">{res.valid ? <><BadgeCheck className="size-6 text-[var(--good)]" /> VALID</> : <><ShieldX className="size-6 text-[var(--risk)]" /> NOT VALID</>}<span className="ml-2 font-mono text-[12px] text-muted-foreground">mode {res.mode}</span></p>

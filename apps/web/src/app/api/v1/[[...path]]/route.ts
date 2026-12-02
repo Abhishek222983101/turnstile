@@ -6,6 +6,7 @@ import { db, sql } from "@turnstile/db";
 import * as data from "@/lib/data";
 import { runDemo, runDemoSession, SESSION_CALLS, DEMO_RESOURCES, demoPrice, type DemoResource } from "@/lib/demo";
 import { takeDemo } from "@/lib/ratelimit";
+import { verifyOnEvm } from "@/lib/evm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,6 +57,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ path?: string[]
 export async function POST(req: Request, ctx: { params: Promise<{ path?: string[] }> }) {
   const p = (await ctx.params).path ?? [];
   if (p[0] === "receipts" && p[1] === "verify") return verify(req);
+  if (p[0] === "receipts" && p[1] === "verify-evm") return verifyEvm(req);
   if (p[0] === "demo" && p[1] === "pay") return demoPay(req);
   if (p[0] === "demo" && p[1] === "session") return demoSession(req);
   return err(404, "not_found", "unknown route");
@@ -128,4 +130,14 @@ async function demoSession(req: Request) {
     },
   });
   return new Response(stream, { headers: { ...CORS, "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+}
+
+async function verifyEvm(req: Request) {
+  let body: { receipt?: Record<string, unknown>; receiptId?: string };
+  try { body = await req.json(); } catch { return err(422, "receipt_schema", "body must be JSON"); }
+  let receipt = body.receipt;
+  if (!receipt && body.receiptId) { const r = await data.getReceipt(body.receiptId); receipt = r?.settlement as Record<string, unknown> | undefined; }
+  if (!receipt || typeof receipt !== "object") return err(422, "receipt_schema", "send { receipt } or { receiptId }");
+  const v = await verifyOnEvm(receipt);
+  return Response.json(v, { headers: { ...CORS, "cache-control": "no-store" } });
 }

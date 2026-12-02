@@ -34,7 +34,7 @@ export default function Home() {
           title="Check it in 60 seconds."
           intro="No wallet, no sign-up. Three clicks show you a real payment, its batch and its proof."
           steps={[
-            { title: "Pay for one call", do: "Open the playground and press Pay 0.05 QOR on the rollup rating API.", see: "the 402 quote, the signed payment and its inbox transaction on QoreChain, with the diagram lighting up step by step.", href: "/app/playground", cta: "Open the playground" },
+            { title: "Pay for one call", do: "Open the playground and press Pay on the rollup rating API.", see: "the 402 quote, the signed payment and its inbox transaction on QoreChain, with the diagram lighting up step by step.", href: "/app/playground", cta: "Open the playground" },
             { title: "Follow the payment", do: "Click Follow this payment at the end.", see: "the batch it landed in, its ML-DSA-87 anchor and the minutes left in the challenge window.", href: "/app/ledger", cta: "See the ledger" },
             { title: "Break a receipt", do: "Open a settlement receipt and switch on Tamper.", see: "NOT VALID, and which of the 6 checks failed.", href: "/app/ledger#verify", cta: "Verify a receipt" },
           ]}

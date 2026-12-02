@@ -12,7 +12,7 @@ let ok = true; const check = (name, cond) => { log(`${cond ? "PASS" : "FAIL"}  $
 
 await page.goto(base + "/", { waitUntil: "networkidle2" }); check("landing loads with the headline", (await text()).includes("Pay-per-call APIs for AI agents"));
 await page.goto(base + "/app/playground", { waitUntil: "networkidle2" });
-await click("Pay 0.05 QOR"); log("pressed Pay");
+await click("Pay 0."); log("pressed Pay");
 await page.waitForFunction(() => document.body.innerText.includes("Paid and opened"), { timeout: 90000 });
 const t1 = await text(); check("payment completed and the answer opened", t1.includes("Paid and opened") && t1.includes("explorer") === false);
 check("the inbox transaction link is shown", await page.evaluate(() => [...document.querySelectorAll("a")].some((a) => a.href.includes("dashboard.qorechain.io/explorer/tx/"))));

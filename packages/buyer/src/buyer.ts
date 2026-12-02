@@ -1,6 +1,6 @@
 // Buyer SDK: GET → 402 → verify the signed quote → budget policy → sign one ML-DSA-44 payment → retry → open the sealed answer.
 import { loadRoleKey, l2Account, messageSigner, sealKeys, CHAIN_ID, type RoleKey } from "@turnstile/core";
-import { ExactClient, chainVerifier, signLink, openAnswer, decodePaymentRequiredHeader, encodePaymentSignatureHeader, decodePaymentResponseHeader,
+import { ExactClient, cachedChainVerifier, signLink, openAnswer, decodePaymentRequiredHeader, encodePaymentSignatureHeader, decodePaymentResponseHeader,
   HEADER_REQUIRED, HEADER_SIGNATURE, HEADER_RESPONSE, X402_VERSION } from "@turnstile/x402-qorechain";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { Spend, PolicyError, type Policy } from "./policy.ts";
@@ -20,11 +20,12 @@ export class Buyer {
   private o: Required<Pick<BuyerOpts, "restUrl" | "rollupId" | "chainId">> & BuyerOpts;
   readonly keys: ReturnType<typeof sealKeys>; readonly identity: ReturnType<typeof messageSigner>; readonly cfg: { restUrl: string; rollupId: string; chainId: string; facilitatorUrl: string };
   private f: typeof fetch;
+  private verifier: ReturnType<typeof cachedChainVerifier>;
   constructor(o: BuyerOpts = {}) {
     this.key = o.key ?? loadRoleKey(o.role ?? "buyer-a");
     this.account = l2Account(this.key); this.keys = sealKeys(this.key); this.identity = messageSigner(this.key);
     this.o = { restUrl: "https://api-testnet.qore.host", rollupId: "turnstile-1", chainId: CHAIN_ID, ...o };
-    this.spend = new Spend(o.policy); this.f = o.fetch ?? fetch;
+    this.spend = new Spend(o.policy); this.f = o.fetch ?? fetch; this.verifier = cachedChainVerifier(this.o.restUrl);
     this.cfg = { restUrl: this.o.restUrl, rollupId: this.o.rollupId, chainId: this.o.chainId, facilitatorUrl: process.env.FACILITATOR_URL ?? "https://facilitator-production-7f4aa7c5.up.railway.app" };
   }
 
@@ -45,7 +46,7 @@ export class Buyer {
     const client = new ExactClient({
       chainId: this.o.chainId, rollupId: this.o.rollupId, account: this.account, buyer: this.key.address,
       link: () => acct.linked ? undefined : (linkSig ??= signLink(this.identity, this.o.chainId, this.o.rollupId, this.account.accountIdHex)),
-      nextNonce: async () => BigInt(acct.nonce), verify: chainVerifier(this.o.restUrl),
+      nextNonce: async () => BigInt(acct.nonce), verify: this.verifier,
       beforeSign: (r, v) => this.spend.check(BigInt(r.amount), v.seller),
     });
     const { payload } = await client.createPaymentPayload(X402_VERSION, req);

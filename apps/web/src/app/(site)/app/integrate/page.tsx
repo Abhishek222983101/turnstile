@@ -10,7 +10,7 @@ import { Seller, honoPaid } from "@turnstile/seller";
 const seller = new Seller({ slug: "my-api", chainId: "qorechain-diana", rollupId: "turnstile-1", rest, identity, payTo,
   facilitatorUrl: "https://facilitator-production-7f4aa7c5.up.railway.app", facilitatorToken, quotes });
 
-app.get("/v1/answer/:q", honoPaid(seller, { key: "answer", priceUqor: "50000", description: "My answer" },
+app.get("/v1/answer/:q", honoPaid(seller, { key: "answer", priceUqor: "120000", description: "My answer" },
   async (c) => ({ body: await compute(c.req.param("q")) })));   // unpaid callers get HTTP 402 with a signed quote`;
 const BUYER = `import { Buyer } from "@turnstile/buyer";
 

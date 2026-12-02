@@ -11,13 +11,13 @@ export const DEMO_RESOURCES = {
   oracle: (input: string) => `/v1/oracle/${input || "params"}`,
 } as const;
 export type DemoResource = keyof typeof DEMO_RESOURCES;
-export const demoPrice = 50_000n; // uqor, matches the seller price (API-17..19)
+export const demoPrice = 120_000n; // uqor, matches the seller price (see lib/price.ts)
 
 export async function* runDemo(resource: DemoResource, input: string): AsyncGenerator<Record<string, unknown>> {
   const queue: Record<string, unknown>[] = [];
   let wake: (() => void) | undefined;
   const push = (e: Record<string, unknown>) => { queue.push(e); wake?.(); };
-  const buyer = new Buyer({ key: loadRoleKey("buyer-demo"), policy: { perCallMaxUqor: 100_000n, dailyMaxUqor: 5_000_000n }, onStep: (s: Step) => push(s) });
+  const buyer = new Buyer({ key: loadRoleKey("buyer-demo"), policy: { perCallMaxUqor: 200_000n, dailyMaxUqor: 5_000_000n }, onStep: (s: Step) => push(s) });
   const url = SERVICES.sellers + DEMO_RESOURCES[resource](input);
   let done = false;
   const job = buyer.fetch(url).then((r) => push({ step: "done", paymentId: r.paid?.paymentId, quoteId: r.paid?.quoteId, l1Tx: r.paid?.l1Tx, inboxSeq: r.paid?.inboxSeq, totalMs: r.ms.total, answer: r.data, payer: r.paid?.payer, seller: r.paid?.seller, amountUqor: r.paid?.amountUqor }))

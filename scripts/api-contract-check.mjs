@@ -14,6 +14,11 @@ const routes = [
   ["/api/v1/proof", null, (j) => arr(j) && j.length >= 14 && j.every((e) => e.id && e.what && e.at)],
 ];
 let bad = 0;
+{ // the site's displayed single-payment price must equal the live sellers' catalogue
+  const sellers = process.env.SELLERS_URL ?? "https://sellers-production-9b830a21.up.railway.app";
+  const cat = await (await fetch(sellers + "/v1/catalogue")).json(); const site = Number((await import("node:fs")).readFileSync("apps/web/src/lib/price.ts", "utf8").match(/EXACT_PRICE_UQOR = ([0-9_]+)/)[1].replaceAll("_", ""));
+  const ok = cat.sellers.every((x) => Number(x.priceUqor) === site); console.log(`${ok ? "PASS" : "FAIL"}  displayed price ${site} uqor equals every seller's catalogue price`); if (!ok) bad++;
+}
 for (const [path, shape, whole] of routes) {
   const r = await fetch(base + path); const j = await r.json().catch(() => null);
   let why = r.status !== 200 ? `HTTP ${r.status}` : "";

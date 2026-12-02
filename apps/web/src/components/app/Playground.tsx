@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowRight, CircleAlert, ExternalLink, LoaderCircle } from "lucide-react";
 import { Architecture, type NodeId } from "./Architecture";
 import { cn } from "@/lib/utils";
+import { EXACT_PRICE_QOR } from "@/lib/price";
 
 const EXPLORER = "https://dashboard.qorechain.io/explorer/tx/";
 type Ev = { step: string; ms?: number; [k: string]: unknown };
@@ -59,7 +60,7 @@ export function Playground() {
           {APIS.map((a) => (
             <button key={a.id} role="radio" aria-checked={api.id === a.id} disabled={busy} onClick={() => { setApi(a); setInput(a.input); }}
               className={cn("flex items-center justify-between border px-3 py-2.5 text-left text-[14px] transition-colors", api.id === a.id ? "border-signal bg-[var(--brand-soft)]" : "border-hairline hover:border-hairline-strong")}>
-              <span>{a.name}</span><span className="font-mono text-[12px] text-muted-foreground">0.05 QOR</span>
+              <span>{a.name}</span><span className="font-mono text-[12px] text-muted-foreground">{EXACT_PRICE_QOR} QOR</span>
             </button>
           ))}
         </div>
@@ -67,9 +68,9 @@ export function Playground() {
         <input id="pg-input" value={input} onChange={(e) => setInput(e.target.value)} disabled={busy} spellCheck={false} placeholder={api.hint}
           className="mt-1 h-11 w-full border border-hairline-strong bg-background px-3 font-mono text-[13px] outline-none focus:border-signal" />
         <button onClick={pay} disabled={busy || !input.trim()} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[3px] bg-foreground text-[15px] font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-60">
-          {busy ? <><LoaderCircle className="size-4 animate-spin" /> Paying…</> : <>Pay 0.05 QOR <ArrowRight className="size-4" /></>}
+          {busy ? <><LoaderCircle className="size-4 animate-spin" /> Paying…</> : <>Pay {EXACT_PRICE_QOR} QOR <ArrowRight className="size-4" /></>}
         </button>
-        <p className="mt-3 text-[12.5px] leading-5 text-muted-foreground">No wallet needed. A capped demo buyer pays for you: 0.1 QOR per call, 10 calls an hour per visitor. It is a real payment on QoreChain testnet.</p>
+        <p className="mt-3 text-[12.5px] leading-5 text-muted-foreground">No wallet needed. A capped demo buyer pays for you (10 calls an hour per visitor). It is a real payment on QoreChain testnet. It takes about 10 seconds because it waits to be included on chain; the session below makes calls in about a second.</p>
         {error && <p role="alert" className="mt-3 flex items-start gap-2 border border-[var(--risk)] bg-[var(--risk-soft)] px-3 py-2 text-[13px]"><CircleAlert className="mt-0.5 size-4 shrink-0 text-[var(--risk)]" />{error}</p>}
       </div>
 

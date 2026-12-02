@@ -23,4 +23,9 @@ export const EVIDENCE: Evidence[] = [
   { id: "E-19", feature: "MCP paid tools", what: "An MCP client (the same protocol Claude Code uses) called the paid tool rollup_risk_rating over stdio; the server paid by session voucher, answered in 1.6 s on reuse, and redeemed its open sessions on exit", tx: "0623B6C75531191627A1500FB670068693598FB9C7C663D8EC500E81789FFA17", at: "2026-12-02 19:40 IST", code: "packages/mcp/src/tools.ts" },
   { id: "E-20a", feature: "Solidity verifier", what: "TurnstileReceipts deployed to QoreChain's EVM (chain id 9800) at 0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0: it rebuilds each anchor message and checks the creator's ML-DSA-87 signature with the pqcVerify precompile", tx: "0x559d2151a85223672acdcc3b4257165babd685e0369176a9d9f5a0cc0f518286", at: "2026-12-02 20:35 IST", code: "contracts/src/TurnstileReceipts.sol", note: "EVM transaction", evm: true },
   { id: "E-20b", feature: "Solidity verifier", what: "15 of 15 batch anchors verified by the contract with pqcVerify (a free read); 14 recorded on chain by verifyAndRecord transactions, e.g. batch 0", tx: "0x8ba72fbe4c74fcdb5fe1c4ac8c319456bd9921a8ce965ad78817258947804d22", at: "2026-12-02 20:40 IST", code: "scripts/evm-verify.mjs", note: "EVM transaction; every recorded batch is listed in docs/evidence/evm-verify.json", evm: true },
+  { id: "E-21", feature: "Session sweep", what: "Unused session credit returned to the buyer: 0.188 QOR moved from the session account back to buyer-b's rollup account, signed by the session key", tx: "E5C0594DE077599A23F913930E414C2834736A561B23BF424752B93C67A9B6FE", at: "2026-12-02 20:50 IST", code: "packages/buyer/src/session.ts" },
 ];
+
+/** The deployed Solidity verifier (EVM 9800): rebuilds each anchor message and checks it with the pqcVerify precompile. */
+export const RECEIPTS_CONTRACT = "0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0";
+export const EVM_RPC = "https://evm-testnet.qore.host";

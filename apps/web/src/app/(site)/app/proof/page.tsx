@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { PageHero } from "@/components/landing/PageHero";
 import { Frame } from "@/components/landing/Frame";
-import { EVIDENCE, EXPLORER, REPO } from "@/data/evidence";
+import { EVIDENCE, EXPLORER, REPO, RECEIPTS_CONTRACT } from "@/data/evidence";
 import { txStatus } from "@/lib/data";
 
 export const revalidate = 300;
@@ -30,6 +30,7 @@ export default async function Page() {
             })}</tbody>
           </table>
         </div>
+        <div className="mt-10 border border-hairline bg-surface p-5"><h2 className="font-display text-[28px] leading-none">Solidity verifier</h2><p className="mt-3 max-w-[72ch] text-[14px] leading-6 text-muted-foreground">The contract <code className="font-mono text-[12px] text-foreground">{RECEIPTS_CONTRACT}</code> on QoreChain's EVM checks each batch's ML-DSA-87 anchor with the chain's <code className="font-mono text-[12px]">pqcVerify</code> precompile and can record it. Try it on the <a className="underline" href="/app/ledger#verify">ledger page</a> (button: Verify in Solidity, then Tamper). Source: <a className="underline" href={`${REPO}/blob/main/contracts/src/TurnstileReceipts.sol`}>TurnstileReceipts.sol</a> · all verified and recorded anchors: <a className="underline" href={`${REPO}/blob/main/PROOF.md`}>PROOF.md</a>.</p></div>
         <p className="mt-6 max-w-[70ch] text-[13.5px] leading-6 text-muted-foreground">Also machine-readable at <a className="underline" href="/api/v1/proof">/api/v1/proof</a>. The same list is checked by <code className="font-mono">scripts/proof-gen.mjs</code>, which fails if any transaction is missing. Not yet proven (see <a className="underline" href={`${REPO}/blob/main/docs/04-DELIVERY/CURRENT-STATE.md`}>CURRENT-STATE</a>): sessions, MCP tools, the Solidity verifier.</p>
       </Frame>
     </>

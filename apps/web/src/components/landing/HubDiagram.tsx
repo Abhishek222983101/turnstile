@@ -12,25 +12,25 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 const INPUTS = [
   { icon: Bot, k: "Request", v: "GET /v1/rating/turnstile-1", s: "GET rating" },
-  { icon: FileSignature, k: "Quote", v: "0.05 QOR to seller-rating", s: "0.05 QOR" },
+  { icon: FileSignature, k: "Quote", v: "0.12 QOR to seller-rating", s: "0.12 QOR" },
   { icon: KeyRound, k: "Payment", v: "ML-DSA-44 · nonce 7", s: "nonce 7" },
-  { icon: Wallet, k: "Balance", v: "4.95 QOR in the rollup", s: "4.95 QOR" },
+  { icon: Wallet, k: "Balance", v: "4.88 QOR in the rollup", s: "4.88 QOR" },
 ];
 const OUTPUTS = [
   { k: "Sealed answer", s: "Sealed answer", v: "opens only with the buyer's key", tag: "SEALED", tone: "stamp" },
   { k: "Batch #42", s: "Batch #42", v: "state root signed ML-DSA-87", tag: "ANCHORED", tone: "stamp" },
-  { k: "Seller earnings", s: "+0.05 QOR", v: "withdrawable after 1 h", tag: "SETTLED", tone: "good" },
+  { k: "Seller earnings", s: "+0.12 QOR", v: "withdrawable after 1 h", tag: "SETTLED", tone: "good" },
   { k: "Receipt", s: "6 checks", v: "CLI, browser, Solidity", tag: "VERIFIABLE", tone: "good" },
 ] as const;
 const CANDIDATES = [
   ["ML-DSA-44", "signature valid", 100],
   ["nonce 7", "matches replayed state", 100],
-  ["4.95 ≥ 0.05", "balance incl. pending", 100],
+  ["4.88 ≥ 0.12", "balance incl. pending", 100],
 ] as const;
 const RULES = ["Quote matches payment", "Not expired · not replayed", "Posted to inbox · seq 1,204", "Sealed to buyer KEM key", "aad = quote ‖ payment"];
 const LINES = [
   "request GET /v1/rating/turnstile-1 → 402 · quote signed ML-DSA-87",
-  "pay → ML-DSA-44 transfer · nonce 7 · 0.05 QOR",
+  "pay → ML-DSA-44 transfer · nonce 7 · 0.12 QOR",
   "verify + post → inbox seq 1,204 · answer sealed ML-KEM-1024",
   "batch #42 → anchored ML-DSA-87 · final in 60 min · receipt ready",
 ];
@@ -131,7 +131,7 @@ function Hub({ step, reduce }: { step: Step; reduce: boolean | null }) {
                 <span className="absolute inset-0 grid place-items-center font-display text-[24px] text-[var(--good)]">6/6</span>
               </div>
               <p className="text-[12px] text-muted-foreground">checks passed</p>
-              <p className="font-display text-[26px] leading-none text-[var(--good)]">0.05 QOR</p>
+              <p className="font-display text-[26px] leading-none text-[var(--good)]">0.12 QOR</p>
             </motion.div>
           )}
         </AnimatePresence>

@@ -38,11 +38,11 @@ const PRESETS: QueryPreset[] = [
   {
     id: "rate-rollup",
     label: "Rate a rollup",
-    segments: [{ text: "Rate rollup " }, { text: "turnstile-1", bold: true }, { text: " for " }, { text: "0.05 QOR", bold: true }],
+    segments: [{ text: "Rate rollup " }, { text: "turnstile-1", bold: true }, { text: " with one paid call" }],
     activeSourceIds: ["salesforce", "segment", "mailchimp"],
     activeDestinationIds: ["slack", "linkedin"],
     contacts: [
-      row("a1", "402 · quote signed", "ok"), row("a2", "Paid 0.05 QOR · ML-DSA-44", "qor"), row("a3", "Inbox post #20 · 69D7211E…", "hash"),
+      row("a1", "402 · quote signed", "ok"), row("a2", "Paid · ML-DSA-44 signed", "qor"), row("a3", "Inbox post #20 · 69D7211E…", "hash"),
       row("a4", "Answer sealed · ML-KEM-1024", "ok"), row("a5", "Batch anchored · ML-DSA-87", "ok"), row("a6", "Withdrawable in 1 h", "ok", true),
     ],
   },
