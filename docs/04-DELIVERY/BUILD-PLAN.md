@@ -108,7 +108,7 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 - Steps:
   1. `node scripts/fund-check.mjs` → operator ≥ 13,370 QOR; log to `docs/evidence/funds.md`.
   2. `node scripts/fund-distribute.mjs` (dry) → `--send` (one tx).
-  3. `rollup-create`: `createRollup({rollupId:"turnstile-1", profile:"nft", vmType:"native", stakeAmount:min, executionVm:"qledger-v1", sequencing:"based"})` → `bondRollupSubmitter(1,000)` (no layer stake: `createRollup` made layer `turnstile-1` itself [OBSERVED]).
+  3. `rollup-create`: `createRollup({rollupId:"turnstile-1", profile:"nft", vmType:"native", stakeAmount:min, executionVm:"qledger-v1", sequencing:"based"})` → `bondRollupSubmitter(1,000)` (the 1,000 QOR layer stake is charged inside `createRollup` [OBSERVED, tx 10E614CF…]).
   4. `register-kem` for every role (`MsgRegisterKEMKey`, ML-KEM-1024 from each mnemonic via `deriveSealKeys`).
   5. `deposit`: buyer-a 10 QOR, buyer-b 10 QOR (`depositToRollup`), seller accounts 1 QOR each (min deposit) so they exist.
   6. Post 3 signed transfers (buyer-a → each seller), then `submitBatch` with `anchor:"require"`.
