@@ -35,8 +35,9 @@ export function makeDrill(a: { log: ops.Logger; store: Store; watchtowerUrl?: st
     async done(r) {
       if (!r.ok) { a.log.error({ event: "drill_submit_failed", ...r, note: "not counted: the drill batch never landed, so it may run once more" }); return; }
       ran = true;
-      writeFileSync(doneFile, JSON.stringify({ at: new Date().toISOString(), ...r }) + "\n");
-      await a.store.setCursor(DRILL_CURSOR, r.batchIndex + 1); // +1 so batch 0 is distinguishable from "absent"; durable guard against a second drill
+      // durable guard FIRST (Neon): survives restarts and hosts with no writable disk. The file is a local convenience only.
+      await a.store.setCursor(DRILL_CURSOR, r.batchIndex + 1); // +1 so batch 0 is distinguishable from "absent"
+      try { writeFileSync(doneFile, JSON.stringify({ at: new Date().toISOString(), ...r }) + "\n"); } catch (e) { a.log.warn({ event: "drill_done_file_skipped", err: ops.errText(e) }); }
       a.log.warn({ event: "drill_done", ...r });
     },
   };
