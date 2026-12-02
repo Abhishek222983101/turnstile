@@ -11,13 +11,15 @@ export const DRILL_CURSOR = "operator:drill-batch";
 export function makeDrill(a: { log: ops.Logger; store: Store; watchtowerUrl?: string; env?: NodeJS.ProcessEnv; tokenFile?: string; doneFile?: string }): DrillHook | undefined {
   const env = a.env ?? process.env;
   if (env.DRILL !== "flip-root") return undefined;
-  const tokenFile = a.tokenFile ?? "var/drill.token", doneFile = a.doneFile ?? "var/drill.done";
+  // DRILL_RUN names a further, separately approved drill: it has its own durable guard, the original guard stays untouched
+  const cursorName = env.DRILL_RUN ? `${DRILL_CURSOR}:${env.DRILL_RUN}` : DRILL_CURSOR;
+  const tokenFile = a.tokenFile ?? "var/drill.token", doneFile = a.doneFile ?? (env.DRILL_RUN ? `var/drill.done.${env.DRILL_RUN}` : "var/drill.done");
   let ran = false;
   return {
     async armed({ honestBatches }) {
       if (ran || existsSync(doneFile)) return false;
       if (!env.DRILL_TOKEN && !existsSync(tokenFile)) { a.log.warn({ event: "drill_not_armed", why: "no one-time token" }); return false; }
-      if ((await a.store.getCursor(DRILL_CURSOR)) !== undefined) { ran = true; return false; } // a drill already happened: never a second
+      if ((await a.store.getCursor(cursorName)) !== undefined) { ran = true; return false; } // a drill already happened: never a second
       if (honestBatches < 3) { a.log.info({ event: "drill_waiting", why: `${honestBatches}/3 honest batches` }); return false; }
       if (a.watchtowerUrl) {
         try {
@@ -36,7 +38,7 @@ export function makeDrill(a: { log: ops.Logger; store: Store; watchtowerUrl?: st
       if (!r.ok) { a.log.error({ event: "drill_submit_failed", ...r, note: "not counted: the drill batch never landed, so it may run once more" }); return; }
       ran = true;
       // durable guard FIRST (Neon): survives restarts and hosts with no writable disk. The file is a local convenience only.
-      await a.store.setCursor(DRILL_CURSOR, r.batchIndex + 1); // +1 so batch 0 is distinguishable from "absent"
+      await a.store.setCursor(cursorName, r.batchIndex + 1); // +1 so batch 0 is distinguishable from "absent"
       try { writeFileSync(doneFile, JSON.stringify({ at: new Date().toISOString(), ...r }) + "\n"); } catch (e) { a.log.warn({ event: "drill_done_file_skipped", err: ops.errText(e) }); }
       a.log.warn({ event: "drill_done", ...r });
     },

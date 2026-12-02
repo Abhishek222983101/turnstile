@@ -11,6 +11,9 @@ import { buildFraudCase } from "./challenge.ts";
 
 export interface WatchDeps { rest: RestClient; restUrl: string; store: WatchStore; log: ops.Logger; feed: HeadFeed; chainId: string; tx?: Pick<RdkTxClient, "challengeBatch" | "address">; windowSecs: number }
 
+const CHALLENGE_GAS = process.env.CHALLENGE_GAS ?? "1200000";
+const CHALLENGE_FEE = { amount: [{ denom: "uqor", amount: String(Math.ceil(Number(CHALLENGE_GAS) * 0.15)) }], gas: CHALLENGE_GAS };
+
 export class RollupWatch {
   readonly id: string;
   readonly ours: boolean;
@@ -111,8 +114,9 @@ export class RollupWatch {
     if (!fc.fraud) { log.error({ event: "challenge_refused_locally", rollup: this.id, batch: b.batchIndex, why: "checkQledgerFraud says the batch is honest; never send a challenge that would lose" }); return; }
     const beforeP = rest.getBalance(tx.address).then(BigInt); // read in parallel with the send: nothing waits for it
     const t0 = Date.now();
+    // fixed fee: no gas simulation round trip on the critical path (the last challenge used 355,084 gas)
     let o: ops.Outcome;
-    try { o = ops.txOutcome(await tx.challengeBatch({ rollupId: this.id, batchIndex: b.batchIndex, proof: fc.proof }, { fee: "auto" })); } catch (e) { o = ops.thrownOutcome(e); }
+    try { o = ops.txOutcome(await tx.challengeBatch({ rollupId: this.id, batchIndex: b.batchIndex, proof: fc.proof }, { fee: CHALLENGE_FEE })); } catch (e) { o = ops.thrownOutcome(e); }
     const doneMs = Date.now();
     const challengeMs = bt ? Math.max(0, doneMs - bt) : undefined;
     const detail = { detect_ms: detectMs, challenge_ms: challengeMs, send_ms: doneMs - t0, proof_bytes: fc.proof.length, ok: o.ok, kind: o.kind, err: o.error, height: o.height, honest_root: ops.hexNo0x(Buffer.from(fc.honest.stateRoot).toString("hex")) };
