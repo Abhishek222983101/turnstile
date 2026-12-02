@@ -89,7 +89,7 @@ Priority: **P0** = needed for a track requirement or the judge path · **P1** = 
 | F-10 | Buyer SDK + CLI (`turnstile pay | session | receipt | verify`) | Agents pay in 3 lines of code | P0 | PR-20 |
 | F-11 | `batch-settlement` scheme: cumulative vouchers at a session nonce; latest redeemed; equivocation detected | 1 inbox post for N calls | P1 | PR-23 |
 | F-12 | Sealed usage records posted with each redemption (request hash, answer hash, price) to buyer + seller | Dispute evidence; ML-KEM on chain | P1 | PR-05 |
-| F-13 | MCP server with paid tools `rate_rollup`, `pq_readiness` over the x402 MCP transport | Any MCP assistant can pay per tool call | P1 | PR-21, PR-30 |
+| F-13 | MCP server with paid tools `rollup_risk_rating`, `pq_readiness` over the x402 MCP transport | Any MCP assistant can pay per tool call | P1 | PR-21, PR-30 |
 | F-14 | Web app: landing (NiryatIQ shell) + app pages on Vercel, light and dark | Judges see it working without a terminal | P1 | PR-24 |
 | F-15 | Public 60-second demo: pay for a real call in the browser (capped demo buyer, per-IP limits) | Judges try it with no key | P1 | PR-20, PR-24 |
 | F-16 | QoreX browser buyer: QoreX signs `MsgDepositToRollup` | Real wallet path; rare badge | P1 | PR-30 |
@@ -136,7 +136,7 @@ Each AC has a test or a transaction in BUILD-PLAN; "Passed" is only marked after
 
 | ID | Given | When | Then | Story |
 |---|---|---|---|---|
-| AC-01 | a route priced at 0.001 QOR | a client calls it with no payment header | it gets HTTP 402 with `PAYMENT-REQUIRED` listing `exact` and `batch-settlement` on `cosmos:qorechain-diana`, and the quote signature verifies against the seller's on-chain PQC key | US-01 |
+| AC-01 | a route priced 0.05 QOR `exact` / 0.002 QOR per session call (API-17) | a client calls it with no payment header | it gets HTTP 402 with `PAYMENT-REQUIRED` listing `exact` and `batch-settlement` on `cosmos:qorechain-diana`, and the quote signature verifies against the seller's on-chain PQC key | US-01 |
 | AC-02 | a buyer with ≥ price deposited in `turnstile-1` | it retries with a valid `PAYMENT-SIGNATURE` (exact) | the facilitator posts the transfer, the response is 200 with `PAYMENT-RESPONSE` (inbox seq + L1 tx hash) and a sealed body | US-05 |
 | AC-03 | the same signed payment | it is sent a second time | it is refused (nonce already used) and no second answer is served | US-05 |
 | AC-04 | a sealed answer | the buyer opens it with its own KEM key | the plaintext is returned; opening with any other key or changed `aad` fails | US-07 |
@@ -147,7 +147,7 @@ Each AC has a test or a transaction in BUILD-PLAN; "Passed" is only marked after
 | AC-09 | a withdrawn batch | a receipt is built | `verifySettlementReceipt` passes all 6 checks; flipping one byte gives NOT VALID in CLI and browser | US-04, US-10 |
 | AC-10 | our watchtower synced | the operator posts a batch with one flipped root bit (drill) | the watchtower logs detection with block height and time and sends `challengeBatch`; its tx or the outside winner's tx is recorded | US-13 |
 | AC-11 | a fresh browser, no wallet | a judge opens `/app/playground` and presses Pay | the 402, payment, sealed answer and inbox tx link appear in ≤ 60 s; per-IP cap applies | US-09 |
-| AC-12 | an MCP client configured with our server | it calls `rate_rollup` | the tool returns 402 metadata, pays, and returns the result | US-08 |
+| AC-12 | an MCP client configured with our server | it calls `rollup_risk_rating` | the tool returns 402 metadata, pays, and returns the result | US-08 |
 | AC-13 | PROOF.md | the CI evidence job runs | every E-xx link resolves and every count matches the chain within tolerance, else CI fails | US-11 |
 | AC-14 | QoreX installed | a buyer clicks Deposit | QoreX signs `MsgDepositToRollup` and the balance appears in the app | US-14 |
 | AC-15 | the deployed `ReceiptVerifier` | it is called with an anchor and signature | `pqcVerify` returns true; a changed byte returns false | US-15 |

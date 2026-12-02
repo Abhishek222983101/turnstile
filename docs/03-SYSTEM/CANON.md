@@ -63,7 +63,7 @@ turnstile/
 Vercel: `apps/web` · Railway (owner's personal account, project `turnstile`): facilitator, operator, watchtower, indexer, sellers · Neon: project `turnstile`, db `turnstile`, branches `main` + `dev`.
 
 ## Database tables (Neon Postgres, Drizzle; full detail in DATA-MODEL)
-`T-01 sellers` · `T-02 resources` (priced routes) · `T-03 quotes` · `T-04 payments` (exact) · `T-05 sessions` (batch-settlement) · `T-06 vouchers` · `T-07 redemptions` · `T-08 inbox_posts` · `T-09 batches` · `T-10 withdrawals` · `T-11 receipts` · `T-12 watch_events` (watchtower) · `T-13 challenges` · `T-14 rate_limits` · `T-15 idempotency_keys` · `T-16 chain_cursor` (indexer checkpoints) · `T-17 kem_keys` (registry cache) · `T-18 rollups_watched`.
+`T-01 sellers` · `T-02 resources` (priced routes) · `T-03 quotes` · `T-04 payments` (exact) · `T-05 sessions` (batch-settlement) · `T-06 vouchers` · `T-07 redemptions` · `T-08 inbox_posts` · `T-09 batches` · `T-10 withdrawals` · `T-11 receipts` · `T-12 watch_events` (watchtower) · `T-13 challenges` · `T-14 rate_limits` · `T-15 idempotency_keys` · `T-16 chain_cursor` (indexer checkpoints) · `T-17 kem_keys` (registry cache) · `T-18 rollups_watched` · `T-19 buyer_links` (D-19).
 
 ## Public API (apps/web `/api/v1`, read-only, JSON, CORS on)
 `GET /status` · `GET /rollup` · `GET /batches` · `GET /batches/:n` · `GET /payments?account=` · `GET /sessions/:id` · `GET /receipts/:id` · `GET /receipts?seller=` · `POST /receipts/verify` · `GET /sellers` · `GET /watchtower/events` · `GET /proof` (E-xx list) · `POST /demo/pay` (rate-limited public demo).
@@ -72,7 +72,8 @@ Sellers: `GET /v1/rating/:rollupId` · `GET /v1/pqready/:address` · `GET /v1/or
 Numbering: API-01…API-19 as assigned in API.md (API.md is the source of truth for IDs).
 
 ## Env var names (values only in `.env` / Railway / Vercel; never committed)
-`DATABASE_URL` `DATABASE_URL_UNPOOLED` `QORE_REST` `QORE_RPC` `QORE_EVM` `QORE_CHAIN_ID` `ROLLUP_ID` `OPERATOR_MNEMONIC` `WATCHTOWER_MNEMONIC` `FACILITATOR_MNEMONIC` `SELLER_<NAME>_MNEMONIC` `SELLER_<NAME>_L2_SEED` `BUYER_DEMO_L2_SEED` `SELLER_<NAME>_FACILITATOR_TOKEN` `FACILITATOR_URL` `PUBLIC_API_URL` `DEMO_DAILY_CAP_UQOR` `DEMO_PER_IP_PER_HOUR` `SENTRY_DSN` `NODE_OPTIONS`.
+Source of truth: repo-root `.env.example` (names + comments); per-service matrix: SYSTEM-ARCHITECTURE §14.
+`DATABASE_URL` `DATABASE_URL_UNPOOLED` `QORE_REST` `QORE_RPC` `QORE_EVM` `QORE_CHAIN_ID` `ROLLUP_ID` `NODE_OPTIONS` `SENTRY_DSN` `PORT` · operator: `OPERATOR_MNEMONIC` `BATCH_INTERVAL_S` `DRILL` · watchtower: `WATCHTOWER_MNEMONIC` `WATCH_OTHER_ROLLUPS` · facilitator: `FACILITATOR_MNEMONIC` `FACILITATOR_TOKEN_SECRET` `FACILITATOR_MIN_BALANCE_UQOR` · sellers: `SELLER_<NAME>_MNEMONIC` `SELLER_<NAME>_L2_SEED` `SELLER_<NAME>_FACILITATOR_TOKEN` (NAME = RATING | PQREADY | ORACLE) `FACILITATOR_URL` · demo buyer: `BUYER_DEMO_MNEMONIC` `BUYER_DEMO_L2_SEED` `DEMO_DAILY_CAP_UQOR` `DEMO_PER_IP_PER_HOUR` · web: `PUBLIC_API_URL` `NEXT_PUBLIC_SITE_URL`.
 
 ## Doc set (who reads what)
 Humans first: `README.md` → `docs/OVERVIEW.md`. Agents first: `llms.txt` → `AGENTS.md` → `docs/00-START-HERE.md`.

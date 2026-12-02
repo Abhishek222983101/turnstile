@@ -108,7 +108,7 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 - Steps:
   1. `node scripts/fund-check.mjs` → operator ≥ 13,370 QOR; log to `docs/evidence/funds.md`.
   2. `node scripts/fund-distribute.mjs` (dry) → `--send` (one tx).
-  3. `rollup-create`: `createRollup({rollupId:"turnstile-1", profile:"nft", vmType:"native", stakeAmount:min, executionVm:"qledger-v1", sequencing:"based"})` → `bondRollupSubmitter(1,000)` (+ layer stake if required by the multilayer module 🧪).
+  3. `rollup-create`: `createRollup({rollupId:"turnstile-1", profile:"nft", vmType:"native", stakeAmount:min, executionVm:"qledger-v1", sequencing:"based"})` → `bondRollupSubmitter(1,000)` (no layer stake: `createRollup` made layer `turnstile-1` itself [OBSERVED]).
   4. `register-kem` for every role (`MsgRegisterKEMKey`, ML-KEM-1024 from each mnemonic via `deriveSealKeys`).
   5. `deposit`: buyer-a 10 QOR, buyer-b 10 QOR (`depositToRollup`), seller accounts 1 QOR each (min deposit) so they exist.
   6. Post 3 signed transfers (buyer-a → each seller), then `submitBatch` with `anchor:"require"`.
@@ -118,8 +118,8 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 **P0.2 Monorepo + Neon + Railway skeleton** · depends on: nothing (run during P0.1 waits)
 - Goal: public repo with workspace, CI, empty services that deploy and answer `/health`; migrations applied to the **existing** Neon project `turnstile` (D-17).
 - Files: `pnpm-workspace.yaml`, `tsconfig.base.json`, `packages/{core,db}`, `services/*/src/index.ts` (health only), `.github/workflows/ci.yml`, `.env.example`, `LICENSE` (Apache-2.0), `README.md` stub, `llms.txt`, `AGENTS.md`.
-- Steps: `gh repo create Abhishek222983101/turnstile --public`; Neon already exists (D-17, URLs in `.env`): create branch `dev`, `pnpm db:migrate` (T-01..T-18 from DATA-MODEL); `railway init` project `turnstile`, one service per folder, env vars per SYSTEM-ARCHITECTURE §14; owner installs the QoreChain Build GitHub App.
-- Acceptance: `pnpm typecheck && pnpm vitest run` green; CI green on GitHub; `psql $DATABASE_URL -c '\dt'` lists 18 tables; every Railway service `/health` → 200.
+- Steps: `gh repo create Abhishek222983101/turnstile --public`; Neon already exists (D-17, URLs in `.env`): create branch `dev`, `pnpm db:migrate` (T-01..T-19 from DATA-MODEL); `railway init` project `turnstile`, one service per folder, env vars per SYSTEM-ARCHITECTURE §14; owner installs the QoreChain Build GitHub App.
+- Acceptance: `pnpm typecheck && pnpm vitest run` green; CI green on GitHub; `psql $DATABASE_URL -c '\dt'` lists 19 tables; every Railway service `/health` → 200.
 - Evidence: E-07 repo URL + first CI run, E-08 Railway health URLs.
 
 **P0.3 Core replay** · depends on P0.1 data
@@ -129,7 +129,7 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 ### P1 — x402 `exact` end to end (★★★★★, 17:30–19:30)
 
 **P1.1 Spikes 🧪** (15 min, before any binding code)
-- `@x402/core` accepts network `cosmos:qorechain-diana` and a custom scheme registration → if not, register under the generic namespace and record in DECISIONS.
+- ✅ `@x402/core` accepts network `cosmos:qorechain-diana` [OBSERVED, TRD §10.1]. Still check: registering our scheme classes with `x402Client` / `x402ResourceServer` / facilitator for `cosmos:*` works end to end (10-line script).
 - Seal size: usage record (2 recipients) ≤ 6 KiB post.
 - Facilitator post → inclusion latency (10 samples).
 - 🧪 Does the rollup accept an inbox post that is **not** a qledger tx (needed for the on-chain sealed usage record, R5)? Test one post and run `planQledgerBatch` over it. **If yes:** post sealed records to the inbox (they replay as no-ops). **If no:** keep the sealed record in Neon (T-11) and put its sha256 into the operator-signed settlement receipt of the next batch; record the choice in DECISIONS and LIMITS.
@@ -171,7 +171,7 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 - Design: bounded-credit vouchers on a session account (D-03, TRD §10.6): seller `creditLimit`, `redeemEvery`, epochs.
 - Acceptance: 50 calls → 1 redemption post executes the final cumulative amount; older voucher posted afterwards = no-op; equivocation (two vouchers same nonce, different amounts) detected and session blacklisted (test). Evidence E-18.
 **P4.2 MCP server** — `packages/mcp`; deploy on Railway
-- Acceptance: an MCP client (Claude Code via `.mcp.json` or the `@x402/mcp` client script) pays `rate_rollup` and gets the answer. Evidence E-19.
+- Acceptance: an MCP client (Claude Code via `.mcp.json` or the `@x402/mcp` client script) pays `rollup_risk_rating` and gets the answer. Evidence E-19.
 
 ### P5 — Indexer + read API (★★★, 18:30–20:00, parallel)
 **P5.1 Indexer** — `services/indexer`; Acceptance: backfill from rollup creation fills T-08/T-09/T-10/T-13; counts equal chain REST counts.
@@ -216,8 +216,8 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | A02 | `turnstile-1` created, bonded | **Passed** 16:53 | E-01 10E614CF…, E-02 3EE6A461… |
 | A03 | KEM keys registered for all roles | Not run | E-03 |
 | A04 | First anchored batch | **Passed** 16:56 (submitted; anchor via RDK `anchor:"auto"` with the creator's hybrid key — confirm anchor view in P2.1) | E-06 1B46582C… |
-| A05 | Repo public, CI green, LICENSE present | Not run | E-07 |
-| A06 | 18 tables in Neon; all Railway `/health` 200 | Not run | E-08 |
+| A05 | Repo public, CI green, LICENSE present | **Passed** 17:05 | E-07 |
+| A06 | 19 tables in Neon; all Railway `/health` 200 | Not run | E-08 |
 | A07 | Replay matches every chain state root | Not run | |
 | A08 | x402 paid call (`exact`) with sealed answer | Not run | E-09 |
 | A09 | Sealed usage record on chain | Not run | E-10 |
@@ -250,3 +250,32 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | Project page: all addresses (8 qor1 + contract 0x), kits/features ticked honestly, AI-Native + `AI_USAGE.md`, Quantum Campus, Regional = India | owner / teammate | ⬜ |
 | QoreChain Build GitHub App installed on the repo | owner | ⬜ |
 | "Check again" + Verified screenshot | owner | ⬜ |
+
+---
+
+## 7. Implementation map (files · SDK calls · tests · commands)
+> Zero-guess reference for each sub-phase. Types come from `docs/03-SYSTEM/CONTRACTS.md` (paste into `packages/core/src/schemas/`). SDK calls are verified in installed types (CONTRACTS §10). Test files live next to code as `*.test.ts`; run `pnpm vitest run --reporter=dot <path>`. Package names: `@turnstile/<folder>`.
+
+| Sub | Files to create | Key calls | Tests (must exist and pass) | Command(s) | Done when |
+|---|---|---|---|---|---|
+| P0.2 | `pnpm-workspace.yaml`, `tsconfig.base.json`, `packages/core/src/{env,log,index}.ts`, `packages/db/src/schema/*.ts` (T-01..T-19), `packages/db/drizzle.config.ts`, `packages/db/sql/roles.sql`, `services/*/src/index.ts` (Hono `/health`), `.github/workflows/ci.yml`, `.env.example` (exists) | drizzle `pgTable`, `pgEnum` (enums exactly as DATA-MODEL §Enums); Hono `app.get("/health")` | `packages/core/src/env.test.ts` (missing var → throws; secrets redacted in message) · `packages/db/src/schema.test.ts` (19 tables exported) | `pnpm db:generate && pnpm db:migrate` · `railway up --service <name>` | A05, A06 |
+| P0.3 | `packages/core/src/ledger-replay.ts`, `qledger.ts` | `fetchQledgerEntries` → `executeQledger` on `new QledgerLedger()`; `bytesToHex(result.stateRoot)` vs `getBatch(id,n).stateRoot` | `ledger-replay.test.ts`: replays batch 0 fixture (`fixtures/turnstile-1-batch0.json`, recorded once) → root `463c663f…`; flip one payload byte → different root | `pnpm vitest run packages/core` | A07 |
+| P1.1 | `scripts/spike-{post-latency,non-tx-post,inbox-order,gas}.mjs`, `scripts/register-kem.mjs`, `scripts/deposit.mjs` | `tx.postRollupData`, `tx.registerKemKey({publicKey: deriveSealKeys({mnemonic}).mlkemPublicKey})`, `tx.depositToRollup` | — (spikes write results to OPEN-QUESTIONS Q-16..Q-18 and TRD §10.8) | `node scripts/register-kem.mjs --all` | Q-16, Q-17 answered [OBSERVED]; E-03 |
+| P1.2 | `packages/x402-qorechain/src/{network,quote,link,types}.ts` | `signMessage`, `verifyMessageWithChain`, `canonicalJson` (CONTRACTS §2) | `quote.test.ts`: sign→verify ok; mutate each of the 10 signed fields → throws · `link.test.ts`: link by other qor1 → rejected | `pnpm vitest run packages/x402-qorechain` | quote + link pass |
+| P1.3 | `packages/x402-qorechain/src/exact/{client,server,facilitator}.ts`, `services/facilitator/src/{app,state,queue,settle}.ts` | implements `SchemeNetworkClient.createPaymentPayload`, `SchemeNetworkServer.parsePrice`, `SchemeNetworkFacilitator.{verify,settle,getExtra,getSigners}` with `caipFamily = "cosmos:*"`; `signQledgerTx`, `decodeQledgerTx`, `verifyQledgerTx`, `qledgerAccountId` | `exact.verify.test.ts`: one case per V1–V10 reason · `queue.test.ts`: two payments same buyer nonce n, n+1 posted in order; same nonce twice → second `nonce_mismatch` | `pnpm vitest run services/facilitator` | A10 |
+| P1.4 | `packages/seller/src/{hono,next,seal}.ts`, `services/sellers/src/{rating,pqready,oracle,app}.ts`, `packages/buyer/src/{buyer,cli}.ts` | `seal`/`open` with `aad = answerAad(...)`; `fetchMlkemPublicKey`; `envelopeToText` | `seal.test.ts`: open with buyer keys ok; with another key → throws (E-27) · `seller.402.test.ts`: no header → 402 + valid `PAYMENT-REQUIRED` (`@x402/core` schema) | `curl -i $SELLERS/v1/rating/turnstile-1` → 402 · `pnpm turnstile pay $SELLERS/v1/rating/turnstile-1` | A08, A09; E-09, E-10 |
+| P1.5 | `services/{facilitator,sellers}/railway.json`, `scripts/traffic.mjs` | — | — | `railway up` ×2 · `node scripts/traffic.mjs --exact 20` | 20 paid calls < 3 min |
+| P2.1 | `services/operator/src/{batcher,reconcile,health}.ts` | `planQledgerBatch(rest,{…, ledger})` → `tx.submitBatch(plan.input,{anchor:"require"})`; reconcile = `rest.listBatches(id)` head vs local | `batcher.test.ts` with rdk `MockTxClient`: restart mid-cycle → no duplicate submit | `railway logs --service operator` shows a batch ≤ 180 s | A11; E-24 |
+| P2.2 | `services/operator/src/withdrawals.ts` | `isBatchFinal`, `qledgerWithdrawalProof(chainId, id, ws, i)` → `tx.executeWithdrawal` | `withdrawals.test.ts`: same `(batch,index)` twice → second skipped locally; on chain → refused (E-12) | `node scripts/withdraw-now.mjs 0 0` (first one, after 17:56 IST) | A12; E-11, E-12 |
+| P2.3 | `services/operator/src/receipts.ts`, `packages/core/src/receipt.ts` | `buildSettlementReceipt(client, id, n)`, `verifySettlementReceipt(r,{client})` | `receipt.test.ts`: flip 1 byte → `valid:false` with the failing check named | `pnpm turnstile verify receipts/0.json` | A13; E-13 |
+| P3.1 | `services/watchtower/src/{sync,replay,health}.ts` | WS `tm.event='NewBlock'` on `wss://rpc-testnet.qore.host/websocket` (fallback: 1 s poll); `packages/core/ledger-replay` | `replay.test.ts`: matches every recorded batch root | `curl $WATCHTOWER/health` → `synced:true, headLag ≤ 2` | E-26 |
+| P3.2 | `services/watchtower/src/challenge.ts` | `buildQledgerFraudProof`, `checkQledgerFraud`, `tx.challengeBatch` | `challenge.test.ts`: forged root fixture → proof checks as fraud | — | test green |
+| P3.3 | `services/operator/src/drill.ts`, `docs/evidence/drill.md` | `submitBatch` with `stateRoot[31] ^= 1`, `{anchor:"off"}` as Workshop 4 `cheat` | — (live drill) | `DRILL=flip-root` + `var/drill.token`, one run | A14; E-14..E-16 |
+| P3.4 | `services/watchtower/src/others.ts` | `rest.listRollups()` filter `executionVm == "qledger-v1"` → T-18 | — | — | E-17 |
+| P4.1 | `packages/x402-qorechain/src/batch/{client,server,facilitator,voucher}.ts`, `packages/buyer/src/session.ts`, seller routes `POST /v1/session`, `/v1/session/:id/close` | vouchers = `signQledgerTx` from session account at `epochNonce` with cumulative amount (CONTRACTS §4) | `voucher.test.ts`: non-cumulative → `voucher_not_cumulative`; over limit → `credit_exceeded`; two vouchers same nonce → `equivocation` + blocked; older voucher after redeem → replay shows no-op | `pnpm turnstile session open $SELLERS/rating --credit 0.2` then `call ×50`, `close` | A15; E-18 |
+| P4.2 | `packages/mcp/src/{server,tools}.ts` | `@x402/mcp` server wrapper; tools from API.md §MCP | `mcp.test.ts`: unpaid call → `isError` + requirements; paid → `_meta["x402/payment-response"]` | `claude mcp add turnstile -- pnpm turnstile mcp` then call `rollup_risk_rating` | A16; E-19 |
+| P5.1 | `services/indexer/src/{tail,decode,upsert,backfill}.ts` | `decodeRdkEvents`, `eventsFromTxHash`, `fetchQledgerEntries` | `upsert.test.ts`: same tx twice → one row | `pnpm --filter @turnstile/indexer backfill --from 11143821` | counts = chain |
+| P5.2 | `apps/web/src/app/api/v1/**/route.ts`, `apps/web/src/lib/ratelimit.ts` | zod schemas `api.ts` (CONTRACTS §9) | `api.contract.test.ts`: every route output parses; 11th `/demo/pay` in an hour → 429 | `curl $WEB/api/v1/status` | P5.2 checks |
+| P6.x | per APP-FLOW S-xx and `03-SYSTEM/LANDING-SPEC.md` (landing) | shell from the owner's NiryatIQ app; 21st.dev components untouched | Playwright `e2e/judge-path.spec.ts` (≤ 60 s, no wallet), `e2e/smoke.spec.ts` | `node tools/shoot.mjs docs/screens/p6 / /app/playground light` (+ dark) | A17; E-25 |
+| P7.1 | `contracts/src/ReceiptVerifier.sol`, `contracts/test/ReceiptVerifier.t.sol`, `contracts/script/Deploy.s.sol` | precompiles `pqcVerify`, `pqcKeyStatus` (addresses from QoreChain EVM docs, record in TRD before use 🧪) | `forge test` | `forge script … --rpc-url $QORE_EVM --broadcast` | A19; E-20 |
+| P8.1 | `scripts/proof-gen.mjs` → `PROOF.md` | reads `docs/evidence/EVIDENCE-INDEX.md` + Neon | script exits non-zero on any unresolved E-xx | `node scripts/proof-gen.mjs` | A20 |

@@ -30,7 +30,7 @@ reads_with: [CANON.md, DECISIONS.md, API.md, DATA-MODEL.md, THREAT-MODEL.md, INT
 | Item | Choice |
 |---|---|
 | Framework | Next.js 16 (App Router), React 19, Tailwind 4, shadcn (restyled), motion |
-| Hosting | Vercel (project `turnstile`), region close to Railway (US East) |
+| Hosting | Vercel (project `turnstile`), function region `sin1` (Singapore), next to Neon `aws-ap-southeast-1` (D-17) and Railway region `asia-southeast1` |
 | Data access | Server components read Neon through `packages/db`; the browser never calls QoreChain REST directly (it sends no CORS headers [OBSERVED in earlier probes]); `/api/v1/*` exposes a read API with CORS on |
 | In-browser crypto | Receipt verification runs client-side too (rdk `verifySettlementReceipt` in `chain` mode via our CORS proxy) |
 
@@ -162,10 +162,11 @@ Clients MUST verify `quoteSig` with QoreSign `verifyMessageWithChain` against th
 ```json
 { "x402Version": 2,
   "resource": { "url": "https://sellers.turnstile.../v1/rating/turnstile-1" },
-  "accepted": { "scheme": "exact", "network": "cosmos:qorechain-diana", "amount": "2000", "asset": "uqor",
+  "accepted": { "scheme": "exact", "network": "cosmos:qorechain-diana", "amount": "50000", "asset": "uqor",
                 "payTo": "59e9…", "maxTimeoutSeconds": 60, "extra": { "quoteId": "…", "requestHash": "…", "…": "…" } },
   "payload": { "tx": "<base64 encodeQledgerTx>", "payer": "<hex32 account id>", "nonce": "17",
-               "kemKey": "<optional: fingerprint of buyer KEM key the answer must be sealed to>" },
+               "buyer": "<qor1 address that owns the registry ML-KEM key (D-19)>",
+               "link": "<base64 JSON QoreSign MessageSignature; required only until T-19 has this payer>" },
   "extensions": {} }
 ```
 **Facilitator `/verify` rules** (each a numbered check; a failure returns `isValid:false` with `invalidReason`):
@@ -181,8 +182,9 @@ Clients MUST verify `quoteSig` with QoreSign `verifyMessageWithChain` against th
 | V7 | payer's effective balance ≥ amount | `insufficient_funds` |
 | V8 | `paymentId` not seen before (T-15 idempotency, T-04 unique) | `duplicate_payment` |
 | V9 | buyer account not on the equivocation blocklist | `payer_blocked` |
+| V10 | `buyer` is linked to `payer` in T-19, or `link` verifies with `verifyMessageWithChain({ chainId, signer: buyer, data: linkText(payer), signature, requirePq: true })` and the account has no other link (D-19, TH-27); `buyer` has a registered ML-KEM key (`fetchMlkemPublicKey`) | `buyer_unlinked` / `buyer_no_kem_key` |
 
-**`/settle`**: re-runs V1–V9 under a row lock, inserts `payments` (status `queued`), posts `MsgPostRollupData{rollupId, data: tx}` from the facilitator account, waits for the L1 tx to be in a block, sets `posted`, and returns x402 `SettleResponse` `{ success, payer, transaction: <L1 tx hash>, network, amount }` [OBSERVED type shape]. The indexer later moves the row to `batched` (batch index) and `final` (window closed).
+**`/settle`**: re-runs V1–V10 under a row lock, inserts `payments` (status `queued`), posts `MsgPostRollupData{rollupId, data: tx}` from the facilitator account, waits for the L1 tx to be in a block, sets `posted`, and returns x402 `SettleResponse` `{ success, payer, transaction: <L1 tx hash>, network, amount }` [OBSERVED type shape]. The indexer later moves the row to `batched` (batch index) and `final` (window closed).
 **Seller rule (A402-style binding of payment ↔ execution):** the seller MUST execute the request only after `/settle` returns `success:true`, and MUST seal the answer with `aad = sha256(quoteId ‖ requestHash ‖ paymentId)`. The `PAYMENT-RESPONSE` carries `{ success, transaction, network, payer, paymentId, quoteId, answerHash }`, signed by the seller (`responseSig`). A buyer can therefore prove: *this* payment bought *this* answer for *this* request.
 
 ### 10.5 Fee math (per post) 
@@ -194,7 +196,7 @@ Clients MUST verify `quoteSig` with QoreSign `verifyMessageWithChain` against th
 | Facilitator fee | `facilitatorFee` in `extra`, paid inside the rollup by the seller in a periodic sweep transfer to the facilitator's L2 account (the buyer's tx pays the seller only, because a qledger tx has a single recipient) | [DECISION] |
 
 ### 10.6 Scheme `batch-settlement` (bounded-credit vouchers)
-**Why not capital-backed:** qledger-v1 has no escrow or lock: the only operations are transfer and withdraw [OBSERVED `executeQledger`]. A buyer always keeps the power to spend or void its next nonce. So we implement the x402 batch-settlement idea with **bounded credit**: the seller's maximum loss is a per-session `creditLimit` it chooses. (This amends D-03's wording "capital-backed"; see OPEN-QUESTIONS.)
+**Why not capital-backed:** qledger-v1 has no escrow or lock: the only operations are transfer and withdraw [OBSERVED `executeQledger`]. A buyer always keeps the power to spend or void its next nonce. So we implement the x402 batch-settlement idea with **bounded credit**: the seller's maximum loss is a per-session `creditLimit` it chooses. (D-03 records this.)
 
 | Step | What happens |
 |---|---|
@@ -206,6 +208,8 @@ Clients MUST verify `quoteSig` with QoreSign `verifyMessageWithChain` against th
 | Buyer voids / front-runs | Buyer posts a self-transfer or a lower voucher at `n_e` before the seller redeems → the seller's voucher is skipped. Seller loss ≤ `creditLimit`. Detectable (the void is on chain), then the session is blocked. |
 | Seller over-claims | Impossible: the seller can only post vouchers the buyer signed, and only one applies per nonce. |
 
+Voucher `invalidReason`s (in addition to V3–V5, V9, V10): `voucher_not_cumulative`, `credit_exceeded`, `session_closed`, `equivocation`. Shapes: CONTRACTS.md §4.
+
 ### 10.7 Expiry and voiding
 - Facilitator MUST NOT post an `exact` payment after `expiresAt + 30 s`.
 - A buyer whose call failed after paying can void the nonce if it was never posted (self-transfer at N, amount ≥ 1). The SDK does this automatically after `maxTimeoutSeconds` with no `PAYMENT-RESPONSE`.
@@ -215,7 +219,7 @@ Clients MUST verify `quoteSig` with QoreSign `verifyMessageWithChain` against th
 | Item | Value |
 |---|---|
 | Call | `seal({ chainId: "qorechain-diana", purpose: "turnstile/answer/v1", mode: "mlkem", recipients: [buyerKem], plaintext, aad })`; buyer opens with `open({ chainId, purpose, envelope, keys, aad })` |
-| Recipient key | Fetched from the chain KEM registry (`fetchKemKey` / `sealToAddresses`); **never** taken from request headers (prevents a man-in-the-middle swapping the key) |
+| Recipient key | The linked `buyer` qor1 (T-19, D-19) → `fetchMlkemPublicKey({ rest, address: buyer })` from the chain KEM registry; **never** taken from request headers (prevents a man-in-the-middle swapping the key) |
 | `aad` | `sha256(quoteId ‖ requestHash ‖ paymentId)` |
 | Size | `envelopeSize = header + recipients × entry + nonce + plaintext + tag`; measured: 1 recipient, 0-byte plaintext → **1,688 B**; 1 KiB → 2,712 B; 2 recipients + 1 KiB → 4,344 B |
 | Where it travels | HTTP body (no size limit we rely on). If a sealed **usage record** is posted on chain it must fit one post: ≤ 6,144 B → plaintext ≤ ~4,456 B for one recipient. Whether `qledger-v1` accepts a non-tx post (it is skipped by execution, not refused) is **[UNKNOWN]**: spike before relying on it |

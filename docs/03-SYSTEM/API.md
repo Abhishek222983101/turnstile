@@ -103,7 +103,7 @@ Errors: 429 `rate_limited`, 503 `demo_budget_exhausted`, 502 `facilitator_error`
   "extensions": [],
   "signers": { "cosmos:qorechain-diana": ["qor13wv2fh68ka9f2vdf6v8npcjuxjg56zjh2s6fle"] } }
 ```
-`/verify` → `{ isValid, invalidReason?, invalidMessage?, payer? }`; reasons per TRD §10.4 V1–V9.
+`/verify` → `{ isValid, invalidReason?, invalidMessage?, payer? }`; reasons per TRD §10.4 V1–V10.
 `/settle` → `{ success, errorReason?, errorMessage?, payer, transaction: "<L1 tx hash>", network: "cosmos:qorechain-diana", amount }`; for `batch-settlement`, `/settle` takes the latest voucher of a session epoch (`payload.sessionId`, `payload.epoch`).
 Auth: sellers call with `Authorization: Bearer <seller token>` issued at seller registration (HMAC of slug, stored hashed) — prevents strangers making the facilitator spend gas. Limits: per seller 60 settles/min. Idempotency: `paymentId` (natural key).
 

@@ -13,6 +13,8 @@ last_updated: 2026-12-02
 | `OVERVIEW.md` | plain-words explanation | first time, humans and judges |
 | `04-DELIVERY/BUILD-PLAN.md` | phases, sub-phases, acceptance checklist | every build session (current phase only) |
 | `03-SYSTEM/CANON.md` | every name: roles, addresses, packages, tables, routes, env vars, ID prefixes | before naming anything |
+| `03-SYSTEM/CONTRACTS.md` | paste-ready zod types + the exact SDK calls | before writing any payload, quote, voucher, receipt or API shape |
+| `evidence/EVIDENCE-INDEX.md` | every E-xx and what proves it | when recording a chain action |
 | `03-SYSTEM/SYSTEM-ARCHITECTURE.md` | how it works: diagrams, modules, deploy, security, budgets | while building |
 | `03-SYSTEM/TRD.md` | technical requirements + x402 QoreChain binding spec | P1, P4 |
 | `03-SYSTEM/DATA-MODEL.md` · `API.md` | tables T-xx · endpoints API-xx | P0.2, P5 |
@@ -26,7 +28,7 @@ last_updated: 2026-12-02
 | | |
 |---|---|
 | Stage | P0 — chain + foundation (docs written 2 Dec ~17:00 IST) |
-| Next | owner funds operator 13,370 QOR → P0.1 rollup creation; P0.2 repo/Neon/Railway in parallel |
+| Next | P0.1 done 16:56 IST (rollup `turnstile-1` live, batch 0; see `docs/evidence/chain-log.md`). Now P0.2 repo + Railway, P0.3 core replay, P1.1 spikes + KEM registration. First withdrawal possible after ≈17:56 IST |
 | Blocking | funding transfer |
 | Live link | — (Vercel after P6.6) |
 | Deadline | submit target Wed 2 Dec 23:00 IST · hard 2 Dec 23:59 UTC (Thu 05:29 IST) |

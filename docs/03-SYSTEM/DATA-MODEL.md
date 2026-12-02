@@ -1,6 +1,6 @@
 ---
 doc: data-model
-purpose: Every table Turnstile stores in Neon Postgres (T-01..T-18): columns, keys, indexes, ownership, retention, migrations.
+purpose: Every table Turnstile stores in Neon Postgres (T-01..T-19): columns, keys, indexes, ownership, retention, migrations.
 status: active
 last_updated: 2026-12-02
 reads_with: [CANON.md, TRD.md, API.md]
@@ -302,11 +302,20 @@ Upsert-increment in one statement; rows older than 48 h deleted hourly.
 | last_batch_index | bigint | yes | | |
 | added_at | timestamptz | no | now() | |
 
+### T-19 `buyer_links` (rollup account ↔ qor1 owner of the KEM key)
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| account_id | bytea | no | | PK, 32-byte qledger account (payer or session account) |
+| address | text | no | | qor1 address whose registry ML-KEM key answers are sealed to |
+| link_sig | jsonb | no | | QoreSign `MessageSignature` over `turnstile/link/v1\n<chainId>\n<rollupId>\n<accountIdHex>` |
+| verified_at | timestamptz | no | now() | after `verifyMessageWithChain({ requirePq: true })` succeeds |
+Index: `(address)`. First link per account wins and is never updated (TH-27). Written by facilitator (on first payment carrying `link`) and sellers (session open); read by sellers.
+
 ## Ownership and authorization
 | Writer (service role) | Tables it writes | Readers |
 |---|---|---|
-| sellers | T-01 (own row), T-02, T-03, T-06, T-05 (counters) | facilitator, web |
-| facilitator | T-03 (`consumed_at`), T-04, T-05 (status), T-07, T-08, T-14, T-15 | web |
+| sellers | T-01 (own row), T-02, T-03, T-06, T-05 (counters), T-19 (session-account links) | facilitator, web |
+| facilitator | T-03 (`consumed_at`), T-04, T-05 (status), T-07, T-08, T-14, T-15, T-19 (first link) | web, sellers |
 | operator | T-08 (batch link), T-09, T-10, T-11 | web |
 | watchtower | T-12, T-13, T-16 (`watchtower:*`), T-18 | web |
 | indexer | T-08, T-09, T-10, T-13, T-16, T-17 | all |

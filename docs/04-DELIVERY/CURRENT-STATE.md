@@ -1,7 +1,21 @@
 ---
 doc: current-state
-status: empty
-last_updated: 
+purpose: What is real, what is mocked, what is broken right now. Update in the same commit as any change.
+status: active
+last_updated: 2026-12-02
 ---
+# Current state (2 Dec 2026, ≈17:15 IST)
 
-# CURRENT-STATE
+| Area | State | Label | Evidence |
+|---|---|---|---|
+| Rollup `turnstile-1` | live: optimistic, based, qledger-v1, 3,600 s window, escrow 9,900 QOR, operator bonded 1,000 | [OBSERVED] | E-01, E-02 |
+| Batches | batch 0 submitted 16:56 IST (4 entries, 1 withdrawal); final ≈17:56 IST | [OBSERVED] | E-06 |
+| Anchor of batch 0 | submitted with rdk default `anchor:"auto"` by the creator's hybrid key; anchor not visible in `getBatch` view | [ASSUMED] → Q-18 | — |
+| Role accounts | 8 keys, funded (operator 14,000 in; 170 split in one hybrid-signed tx) | [OBSERVED] | `docs/evidence/funds.md` |
+| L2 balances | buyer-a 5 − 0.05 − 0.5, buyer-b 5, seller-rating 0.05 (from batch 0 replay) | [OBSERVED] | E-04, E-05 |
+| KEM keys | none registered yet | — | P1.1 |
+| Neon | project `turnstile` exists; no tables yet | [OBSERVED] | D-17 |
+| Code | scripts (keys, funding, rollup create, first batch); monorepo scaffold in progress (`packages/{core,db}`, `services/*` folders) | [OBSERVED] | — |
+| Services on Railway | none deployed | — | P0.2 |
+| Web app | not started | — | P6 |
+| Mocked anywhere | nothing yet | — | — |

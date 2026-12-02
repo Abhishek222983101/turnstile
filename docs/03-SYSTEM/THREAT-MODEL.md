@@ -31,7 +31,7 @@ reads_with: [TRD.md, API.md, DATA-MODEL.md]
 | A8 | Insider / leaked key | holds one role key |
 
 ## Threats
-The USENIX Security '26 paper "When HTTP 402 Meets the Blockchain" groups facilitator attacks into **Free Shopping, Asset Theft, Service Denial, Gas Abuse**; we map each. The paper's eight facilitator rules are not quoted here because we have only read its abstract [UNKNOWN: full text]; our own facilitator checks are TRD §10.4 V1–V9.
+The USENIX Security '26 paper "When HTTP 402 Meets the Blockchain" groups facilitator attacks into **Free Shopping, Asset Theft, Service Denial, Gas Abuse**; we map each. The paper's eight facilitator rules are not quoted here because we have only read its abstract [UNKNOWN: full text]; our own facilitator checks are TRD §10.4 V1–V10.
 
 | ID | Class | Attacker | Attack | Mitigation | Residual | Test |
 |---|---|---|---|---|---|---|
@@ -60,6 +60,7 @@ The USENIX Security '26 paper "When HTTP 402 Meets the Blockchain" groups facili
 | TH-23 | Q-Day: forged signatures | A7 | Forge buyer payments or anchors by breaking ECDSA | Payments ML-DSA-44 (qledger scheme), anchors/receipts ML-DSA-87, quotes ML-DSA-87; L1 txs hybrid (secp256k1 + ML-DSA-87) | L1 hybrid security depends on chain enforcing the PQC half [OBSERVED: chain refuses missing PQC key registration, pqc code 8] | receipt verify rejects tampered `pqcSignature` |
 | TH-24 | Web: CORS / proxy SSRF | A6 | Use our chain proxy to reach arbitrary hosts | Proxy forwards only to a fixed allow-list of QoreChain REST path prefixes; no user-supplied host | — | `proxy.ssrf.test.ts` |
 | TH-25 | Web: injection | A6 | SQL injection / XSS via account or query params | Drizzle parameterised queries; zod validation on every input; React escaping; CSP header | — | lint + tests |
+| TH-27 | Answer confidentiality | A1 | Claim someone else's rollup account (T-19 link) so their answers are sealed to the attacker's KEM key | Link = QoreSign ML-DSA-87 message from the claiming qor1, verified on chain; first link per account wins and is immutable; a payment is served only if its `buyer` equals the linked qor1; links are public on `/app/sellers` | Someone who links a fresh account before its owner does (owner then creates a new account) | `link-takeover.test.ts` |
 | TH-26 | Data integrity | A6/A8 | Neon mirror tampered or stale, website shows false data | Every chain row carries `l1_tx`; UI links each to the explorer; receipt verification reads the chain, not Neon | — | `verify` page uses chain mode |
 
 ## Out of scope (stated honestly)

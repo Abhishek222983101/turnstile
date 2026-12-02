@@ -35,28 +35,30 @@ Routes live in `apps/web`. `(site)` = landing only; `(app)` = the product. Data 
 
 App nav (top bar, 6 items max visible): Overview · Playground · Sellers · Ledger · Watchtower · Proof. Verify and Integrate sit in the header right ("Verify a receipt", "Integrate") and footer.
 
-### S-01 landing sections (reused NiryatIQ shell components, content replaced)
-| # | Section | Component (keep internals) | Content |
+### S-01 landing and marketing pages (NiryatIQ shell, content replaced)
+**Source of truth: `03-SYSTEM/LANDING-SPEC.md`** (file-by-file copy manifest, every prop and every line of copy). Summary of `/`, in order:
+| # | Section | Shell component | Turnstile content (full copy in LANDING-SPEC) |
 |---|---|---|---|
-| 1 | Hero | `LandingHero` + `pipeline-hero` | Headline: "Pay-per-call APIs for AI agents, settled by a post-quantum rollup." Sources (5 fixed node ids, new labels): AI agent · MCP client · Paid API · Buyer key (ML-DSA-44) · Rollup deposit. Engine: Turnstile rollup. Destinations (4): Seller earnings · ML-DSA-87 anchor · Sealed answer · Settlement receipt. Presets = real calls ("Rate rollup wicketgate-pay", "PQ-readiness of qor1…"). Primary: **Pay for a call** → S-11 |
-| 2 | Kit marquee | `SourceMarquee` | QoreChain kits actually imported (rdk, sdk, pqc, qoresign, qoreseal, mcp, qorescan, qorex) + x402 |
-| 3 | How it works | `HowItWorks` | 4 steps: 402 + signed quote → ML-DSA-44 payment → sealed answer → anchored batch, withdrawal, receipt |
-| 4 | Judge path | `HowTo` ("Check it in 60 seconds") | 4 links: playground, ledger, verify (tamper), proof |
-| 5 | Architecture | `TrustBeam` / `HubDiagram` | the OVERVIEW diagram as animated beams |
-| 6 | Live numbers | `number-ticker` | calls, batches (% anchored), withdrawals, QOR settled; each with "from chain, updated …" |
-| 7 | Features | `ink-orbit-features` | exact vs vouchers; sealed answers; watchtower; receipts 3 ways; MCP |
-| 8 | Related work | new table | PQ-402, Tollgate, LAZARUS, MCPay: what each does / how we differ |
-| 9 | FAQ | `Faq` | 6 questions from JUDGE-QA |
-| 10 | CTA + footer | `FinalCta`, `halftone-wordmark-footer` (wordmark "TURNSTILE"), `SiteFooter` | repo, video, proof, licence, credits |
+| 1 | Hero | `LandingHero` → 21st `RevopsPipelineHero` | "Pay-per-call APIs for AI agents, settled by a post-quantum rollup." 5 sources (agent, MCP assistant, signed quote, payment, deposit) → Pay/Settle → 4 destinations (sealed answer, anchored batch, withdrawal, receipt); 3 presets (rate a rollup, PQ-readiness, 50 calls one post). Primary **Pay for a call** → S-11 · secondary **See the proof** → S-18 — LANDING-SPEC §2.1 |
+| 2 | Built-on marquee | `SourceMarquee` (Magic UI `Marquee`) | 12 chips: QoreChain packages, registries, EVM precompile, x402 headers, CAIP-2 id — §2.2 |
+| 3 | How it works | `HowItWorks` + `HubDiagram` | 4 scroll steps: 402 + signed quote → ML-DSA-44 payment → facilitator checks, post, seal → anchored batch, withdrawal, receipt — §2.3 |
+| 4 | Judge path | `HowTo` | "Check it in 60 seconds": playground → ledger → verify with tamper — §2.4 |
+| 5 | Explore | shell inline card grid | /protocol · /security · /app/proof — §2.5 |
+| 6 | Live numbers | new `LiveNumbers` (`NumberTicker`, `BorderBeam`) replaces `PackPreview` | calls, batches anchored, withdrawals, QOR settled from `/api/v1/status` — §2.6 |
+| 7 | Related work | new table in the shell's table style | PQ-402, Tollgate, LAZARUS, MCPay — §2.7 |
+| 8 | FAQ | `Faq` (shadcn Accordion) | 6 Q&As from JUDGE-QA — §2.8 |
+| 9 | Final CTA | `FinalCta` (Magic UI `AnimatedGridPattern`) | "Have an API an agent would pay for?" — §2.9 |
+| 10 | Footer | `LandingFooter` → 21st `HalftoneWordmarkFooter` | wordmark "turnstile", live status line, 3 link columns — §2.10 |
+Marketing sub-pages: `/protocol` (shell `/product`), `/security` (shell `/trust`), `/pricing` — LANDING-SPEC §3. Header nav: How it works · Protocol · Security · Pricing · Proof + **Pay for a call** — LANDING-SPEC §4.
 
 ## 3. Journeys (FL-xx)
 ### FL-01 Judge pays for a real call (primary journey, ≤ 60 s)
-`/` → **Pay for a call** → S-11 (seller "Rollup rating" preselected, target `turnstile-1` prefilled) → **Request** (shows 402) → **Pay 0.001 QOR** → payment posted (inbox tx link) → sealed answer → **Open answer** → result card → "Follow this payment" → S-15 batch (pending → anchored) → done state.
+`/` → **Pay for a call** → S-11 (seller "Rollup rating" preselected, target `turnstile-1` prefilled) → **Request** (shows 402) → **Pay 0.05 QOR** → payment posted (inbox tx link) → sealed answer → **Open answer** → result card → "Follow this payment" → S-15 batch (pending → anchored) → done state.
 
 | Step | Trigger | Validation | Loading | Success | Error | Next |
 |---|---|---|---|---|---|---|
 | 1 Request | button "Request" | rollup id matches `^[a-z0-9-]{3,40}$` or address `^qor1[0-9a-z]{38,58}$` | button disabled at once; spinner after 300 ms | 402 card: price, payee, expiry countdown, quote signature ✓ (checked against on-chain PQC key) | seller down → "The rating seller isn't answering. Try PQ-readiness instead." + retry | step 2 |
-| 2 Pay | button "Pay 0.001 QOR" (only primary on screen) | quote not expired; per-IP cap not hit; daily demo cap not hit | stepper: Signing → Posting → Confirmed (each step ticks) | ticket card "Paid": inbox seq, L1 tx hash (link), payment id | cap hit → "Demo limit reached for this hour. Use the CLI or MCP to pay with your own key." (link S-20); quote expired → auto re-request once; facilitator error → plain message + retry, input kept | step 3 |
+| 2 Pay | button "Pay 0.05 QOR" (only primary on screen) | quote not expired; per-IP cap not hit; daily demo cap not hit | stepper: Signing → Posting → Confirmed (each step ticks) | ticket card "Paid": inbox seq, L1 tx hash (link), payment id | cap hit → "Demo limit reached for this hour. Use the CLI or MCP to pay with your own key." (link S-20); quote expired → auto re-request once; facilitator error → plain message + retry, input kept | step 3 |
 | 3 Receive | automatic after pay | `PAYMENT-RESPONSE` present; envelope parses | skeleton of the answer card | envelope card: size in bytes, recipient KEM key id, `aad` = quote‖payment | parse failure → "Answer couldn't be read; your payment is recorded (link)." | step 4 |
 | 4 Open | button "Open answer" | — | 300 ms | plaintext result (rating card); a quiet "Try with a wrong key" link shows the failure | open fails → show reason | step 5 |
 | 5 Follow | link "Follow this payment" | — | — | S-15 with the tx highlighted; status Pending → In batch → Anchored → Final (countdown to window end) | batch not yet posted → "Waiting for the next batch (every ~N min)" with live poll | done |
