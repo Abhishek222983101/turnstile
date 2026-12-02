@@ -77,6 +77,7 @@ export function createSellersApp(o: AppOpts) {
   app.onError((e, c) => {
     if (e instanceof NotFound) return c.json({ error: "not_found", message: e.message }, 404);
     ev(o.log, "error", { path: new URL(c.req.url).pathname, error: e.message });
+    if (/REST .* failed: (5\d\d|429)/.test(e.message)) return c.json({ error: "chain_unavailable", message: "QoreChain's REST endpoint did not answer; nothing was charged, try again" }, 503, { "Retry-After": "3" });
     return c.json({ error: "internal", message: "unexpected error" }, 500);
   });
   return app;

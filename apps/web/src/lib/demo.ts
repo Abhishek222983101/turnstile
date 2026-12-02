@@ -20,7 +20,7 @@ export async function* runDemo(resource: DemoResource, input: string): AsyncGene
   const buyer = new Buyer({ key: loadRoleKey("buyer-demo"), policy: { perCallMaxUqor: 200_000n, dailyMaxUqor: 5_000_000n }, onStep: (s: Step) => push(s) });
   const url = SERVICES.sellers + DEMO_RESOURCES[resource](input);
   let done = false;
-  const job = buyer.fetch(url).then((r) => push({ step: "done", paymentId: r.paid?.paymentId, quoteId: r.paid?.quoteId, l1Tx: r.paid?.l1Tx, inboxSeq: r.paid?.inboxSeq, totalMs: r.ms.total, answer: r.data, payer: r.paid?.payer, seller: r.paid?.seller, amountUqor: r.paid?.amountUqor }))
+  const job = buyer.fetch(url).then((r) => r.paid ? r : Promise.reject(new Error(`the seller answered HTTP ${r.status} before any payment (${JSON.stringify(r.data).slice(0, 120)}); nothing was charged, try again`))).then((r) => push({ step: "done", paymentId: r.paid?.paymentId, quoteId: r.paid?.quoteId, l1Tx: r.paid?.l1Tx, inboxSeq: r.paid?.inboxSeq, totalMs: r.ms.total, answer: r.data, payer: r.paid?.payer, seller: r.paid?.seller, amountUqor: r.paid?.amountUqor }))
     .catch((e) => push({ step: "error", message: String((e as Error).message).slice(0, 300) })).finally(() => { done = true; wake?.(); });
   while (!done || queue.length) {
     if (!queue.length) await new Promise<void>((r) => { wake = r; });
