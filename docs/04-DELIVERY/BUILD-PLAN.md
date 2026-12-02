@@ -102,7 +102,7 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 
 ### P0 — Chain + foundation (★★★, 16:45–18:00)
 
-**P0.1 Rollup live (critical path)** · depends on: owner's 13,370 QOR to operator · **status: ✅ mostly done 16:56 IST** (owner sent 14,000; created, bonded, roles funded, buyers deposited 5 QOR each, 2 L2 txs, batch 0 submitted with a withdrawals root; no layer stake needed). Remaining: step 4 (KEM registration) and seller deposits → moved into P1.1. Batch 0 final at ≈17:56 IST → first withdrawal (E-11) any time after
+**P0.1 Rollup live (critical path)** · depends on: owner's 13,370 QOR to operator · **status: ✅ mostly done 16:56 IST** (owner sent 14,000; created, bonded, roles funded, buyers deposited 5 QOR each, 2 L2 txs, batch 0 submitted with a withdrawals root; layer stake 1,000 QOR charged inside createRollup (observed), so no separate step). Remaining: step 4 (KEM registration) and seller deposits → moved into P1.1. Batch 0 final at ≈17:56 IST → first withdrawal (E-11) any time after
 - Goal: `turnstile-1` exists, submitter bonded, KEM keys registered, buyers deposited, first L2 transfers posted, first anchored batch submitted — so the 3,600 s window starts ticking.
 - Files: `scripts/rollup-create.mjs`, `scripts/register-kem.mjs`, `scripts/deposit.mjs`, `scripts/rollup-status.mjs`, `scripts/fund-distribute.mjs` (exists).
 - Steps:

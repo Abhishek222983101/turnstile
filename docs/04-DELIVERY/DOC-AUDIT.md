@@ -24,7 +24,7 @@ Method: `rg` cross-checks of every ID family (T, API, D, E, PR, F, Q, TH), env v
 | C11 | PRD AC-01 "route priced 0.001 QOR" offering `exact` vs `exact` only sensible ≥ ≈0.05 QOR | AC-01 → API-17 prices |
 | C12 | TRD §10.6 "amends D-03 … see OPEN-QUESTIONS" (stale; D-03 already amended) | text → "D-03 records this" |
 | C13 | `@x402/core` accepts `cosmos:` listed as a spike (ARCH §1, BUILD-PLAN P1.1) but already [OBSERVED] (TRD §10.1) | marked ✅; remaining spikes listed |
-| C14 | BUILD-PLAN P0.1 "+ layer stake if required 🧪" vs observed: no layer stake | → observed note |
+| C14 | BUILD-PLAN P0.1 "+ layer stake if required 🧪" vs observed: **layer stake IS charged inside createRollup (1,000 QOR, tx 10E614CF…)**; earlier "none" note was wrong | → corrected 2 Dec 18:00 |
 | C15 | Stale "next: owner funds 13,370" in 00-START-HERE and state.json (rollup is live) | both updated |
 | C16 | ARCH §2 R5 and COVERAGE PR-05 state the on-chain sealed usage record as fact; TRD §10.8 marks it [UNKNOWN] | both made conditional on the P1.1 spike with the fallback |
 | C17 | Resolved questions still open: Q-09 (D-16), Q-11 (D-17), Q-15 | closed with references |
