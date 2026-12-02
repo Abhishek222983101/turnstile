@@ -167,3 +167,12 @@ Exit codes: 0 ok, 2 payment refused, 3 verification failed, 4 chain unreachable.
 | API-24 | `POST /api/v1/demo/session` (web) | streams a real 12-call session by the demo buyer; same rate limits as API-12 |
 
 `POST /api/v1/receipts/verify` returns the rdk's six real check names: `rollupLayerBinding`, `batchStateRoot`, `anchorOnChain`, `creatorAuthority`, `pqcSignature`, `chainBinding` (this replaces the names listed under API-08 above).
+
+## Added 3 Dec 2026
+| ID | Method and path | What |
+|---|---|---|
+| API-20 | `POST https://<sellers>/mcp` | Hosted MCP (JSON-RPC 2.0, stateless). `initialize`, `ping`, `tools/list`, `tools/call`. A `tools/call` without payment returns `result.isError=true` and `structuredContent` = the x402 PaymentRequired (signed quote). Retry with `params._meta["x402/payment"]` = PaymentPayload (or a `PAYMENT-SIGNATURE` header); the result is the sealed answer plus `_meta["x402/payment-response"]`. A bad argument is refused with no quote and no charge. Tools: `rollup_risk_rating`, `pq_readiness`, `chain_oracle`. |
+| API-21 | `GET https://<facilitator>/fees/terms`, `GET /fees` | Fee schedule (`bps`, `payee` rollup account) and per-seller earned, owed, settled and the settlement transactions. Site proxy: `GET /api/v1/fees`. |
+| API-22 | `GET /api/v1/cap/policy/:agent`, `GET /api/v1/cap/check?agent=&seller=&amount=` | The agent's policy read from `AgentSpendCap`, and the contract's answer to "would this payment pass" (`ok`, `reason`: `ok`, `no_policy`, `cap_exceeded`, `cap_seller`, `cap_revoked`, `cap_expired`). Payments the contract refuses are answered by the facilitator with the same `reason` as `invalidReason` / `errorReason`. |
+| API-23 | `GET /api/v1/exits/:batch/:index[?plain=1]` | The exit file of one withdrawal, sealed to the recipient's ML-KEM key (409 `kem_key_not_registered` when it has none; `?plain=1` returns the plain file). |
+| API-24 | `GET /api/v1/zk`, `GET /api/v1/zk/verify[?tamper=1]` | The stored fee proof's public signals; and the FeeAudit contract's verdict on it (`tamper=1` lowers the fee by 1 uqor). |

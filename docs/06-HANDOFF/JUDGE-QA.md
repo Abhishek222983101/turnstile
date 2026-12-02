@@ -28,3 +28,9 @@ Answers marked [ASSUMED] become fact only once the proof column has a real link 
 | 16 | What if your services go down after judging? | Funds are in the rollup; sellers can withdraw with proofs from public chain data; the landing and proof pages stay up as static pages | SC-15 |
 | 17 | What did AI do and what did you do? | See AI_USAGE.md: the owner decided product, scope, risks and checked each feature on chain; AI tools wrote code and docs under review | AI_USAGE.md |
 | 18 | How is the payment bound to the answer (A402's problem)? | The seal's `aad` = quote hash ‖ payment commitment, and the usage record (request hash, answer hash, price) is posted sealed to both parties. That's evidence, not full fair exchange; we say so | THREAT_MODEL, LIMITS |
+
+## Added 3 Dec 2026
+**Is the zero-knowledge proof real?** Yes: a Groth16 proof (3,753 constraints) verified by a Solidity contract on QoreChain with the BN254 pairing precompile; valid returns true and a fee lowered by one uqor returns false (`/app/zk`, E-31). It proves fee = share × committed private earnings. It does not prove completeness of the earnings, and its setup was run once locally.
+**Who enforces an agent's spending limit?** The chain: `AgentSpendCap` holds the policy and the facilitator asks it before it settles. We revoked the demo agent's policy, a real payment was refused with `cap_revoked`, we set it again and the next payment passed (E-29).
+**Can an MCP client be charged?** Yes, `POST /mcp` on the sellers service charges per tool call (E-30); the payment travels in `_meta["x402/payment"]` and the answer is sealed to the caller's key.
+**Did your watchtower win the drill?** No, an outside watcher was one block faster. We cut our decision path from about 4 s to about 0.3 s (measured on real data) but did not re-run the race.

@@ -41,3 +41,14 @@ Kind: **tx** = QoreChain tx hash · **list** = query result (count) · **file** 
 | E-28 | `THREAT_MODEL.md` + the tests it links | file | P8.2 | PR-06 | |
 | E-18 | 50 voucher calls settled by one redemption (funding 73B661F2…, redemption 7C59A7BA…) | tx | P4.1 | PR-08, C-09 | **done** 19:33 IST |
 | E-19 | MCP client paid tools over stdio; redeemed on exit (0623B6C7…) | tx | P4.2 | PR-09 | **done** 19:40 IST |
+
+## 3 Dec 2026
+| ID | What | Proof |
+|---|---|---|
+| E-27 | Facilitator fee split, 3 seller transfers | tx `028DB213…99C77`, `880999EC…024D`, `88C46432…C6A1`; facilitator rollup account balance 1,653,500 uqor |
+| E-28 | `AgentSpendCap` deployed | EVM tx `0x0781630b…bdac3`, contract `0x16c2cb5600d37195C88fde5327771652b1d02dFd` |
+| E-29 | Cap enforced: revoke → payment refused (`cap_revoked`) → set again → payment passes | EVM txs `0x117faba5…`, `0xaec28a9a…`; policy set `0x0b22a751…` |
+| E-30 | Hosted MCP paid tool call | tx `81359A7A…6D28` |
+| E-31 | ZK fee proof verified in Solidity and recorded | EVM tx `0xb477295f…c50c` (300,404 gas); contracts `0x4E499B47…1205`, `0xAE05f8fa…49A5`; `docs/evidence/zk-fee-proof.json` |
+| — | Sealed exit file opened with the right key only, 8 checks valid | `receipts/exit-sealed-75-42.json`, `node scripts/claim.mjs … --verify-only --owner seller-pqready` |
+| — | Watchtower dry run on real data: replay from memory 49 ms + proof build and decision 251 ms = 0.3 s | `node scripts/watch-bench.mjs` |

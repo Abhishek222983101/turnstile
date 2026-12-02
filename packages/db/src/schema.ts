@@ -137,3 +137,9 @@ export const buyerLinks = pgTable("buyer_links", {
   accountId: bytea("account_id").primaryKey(), address: text("address").notNull(), linkSig: jsonb("link_sig").notNull(),
   verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("buyer_links_address").on(t.address)]);
+// T-20: facilitator fee settlements. A seller pays the facilitator its fee (FEE_BPS of what the seller earned) as an ordinary
+// qledger transfer inside the rollup, posted with the seller's own L1 key. One row per transfer; the tx hash is the proof.
+export const feeSettlements = pgTable("fee_settlements", {
+  id: id(), sellerId: uuid("seller_id").notNull().references(() => sellers.id), amountUqor: uqor("amount_uqor").notNull(), feeBps: integer("fee_bps").notNull(),
+  earnedUqor: uqor("earned_uqor").notNull(), nonce: nonce("nonce").notNull(), l1Tx: text("l1_tx").notNull().unique(), toAccount: bytea("to_account").notNull(), createdAt: created(),
+}, (t) => [index("fee_settlements_seller").on(t.sellerId, t.createdAt.desc())]);

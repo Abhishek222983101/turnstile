@@ -1,10 +1,14 @@
 #!/usr/bin/env tsx
 // turnstile pay <url> [--role buyer-a] [--max <QOR per call>]      one paid call: prints the opened answer and the proof link
+// turnstile mcp-call <mcp-url> <tool> key=value … [--role buyer-a]  one paid tool call against a HOSTED MCP server that charges per call
+// turnstile seal-seed [--role buyer-a]                            prints the 32-byte SEAL SEED (hex): it opens sealed answers and exit files but cannot sign or spend; paste it on /app/exit to unlock a sealed exit file in the browser
 // turnstile login [--role seller-rating] [--site https://…]        Sign In With QoreChain: signs a SIWQ message with the role's keys, prints the dashboard link
 // turnstile siwq-sign [--role seller-rating] < message.txt         signs a SIWQ message from stdin and prints the signature JSON (to paste on /app/seller)
 import { signSiwq } from "@qorechain/qoresign";
 import { loadRoleKey, messageSigner } from "@turnstile/core";
 import { Buyer } from "./buyer.ts";
+import { payMcp } from "./mcp.ts";
+import { sealSeedFromMnemonic } from "@qorechain/qoreseal";
 import { parseQor } from "@turnstile/x402-qorechain";
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -18,6 +22,17 @@ if (cmd === "pay") {
   const r = await new Buyer({ role, policy: max ? { perCallMaxUqor: parseQor(max) } : undefined }).fetch(url);
   console.log(JSON.stringify(r, null, 2));
   if (r.paid) console.error(`\npaid ${r.paid.amountUqor} uqor · L1 tx https://dashboard.qorechain.io/explorer/tx/${r.paid.l1Tx} · ${r.ms.total} ms`);
+} else if (cmd === "mcp-call") {
+  const pos = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--role");
+  const [endpoint, tool, ...kv] = pos;
+  if (!endpoint || !tool) { console.error("usage: turnstile mcp-call <mcp-url> <tool> key=value … [--role buyer-a]"); process.exit(2); }
+  const a = Object.fromEntries(kv.map((x) => [x.slice(0, x.indexOf("=")), x.slice(x.indexOf("=") + 1)]));
+  const r = await payMcp(new Buyer({ role }), endpoint, tool, a);
+  console.log(JSON.stringify(r, null, 2));
+  if (r.paid) console.error(`\npaid ${r.paid.amountUqor} uqor over MCP · L1 tx https://dashboard.qorechain.io/explorer/tx/${r.paid.l1Tx} · ${r.ms.total} ms`);
+} else if (cmd === "seal-seed") {
+  console.log(Buffer.from(sealSeedFromMnemonic({ mnemonic: loadRoleKey(role).mnemonic })).toString("hex"));
+  console.error("This seed opens sealed files addressed to you. It cannot sign transactions or move funds. Do not share it.");
 } else if (cmd === "login") {
   const site = flag("site") ?? "https://turnstile-seven.vercel.app";
   const key = loadRoleKey(role), who = messageSigner(key);
@@ -32,4 +47,4 @@ if (cmd === "pay") {
   const message = (await new Response(process.stdin as unknown as ReadableStream).text()).replace(/\n$/, "");
   const who = messageSigner(loadRoleKey(role));
   console.log(JSON.stringify(signSiwq({ message, classicalKey: who.classicalKey, pqKey: who.pqKey })));
-} else { console.error("commands: pay <url> | login | siwq-sign"); process.exit(2); }
+} else { console.error("commands: pay <url> | seal-seed | mcp-call <url> <tool> | login | siwq-sign"); process.exit(2); }

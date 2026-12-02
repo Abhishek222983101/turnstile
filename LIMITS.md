@@ -4,7 +4,7 @@ Honest by construction. Each line says what is true today, with where to see it.
 
 ## What is automated, and what is ours
 - **The demo is ours.** Testnet `qorechain-diana`, test QOR. The three sellers, the buyers, the facilitator, operator and watchtower are all run by us.
-- **Automated demo traffic.** `services/traffic` runs sessions of 50 voucher calls and small withdrawals from our own buyers on a timer, so the live numbers (calls, batches, withdrawals) keep moving. It is real activity on testnet, started on 2 Dec 2026 and stopped on a fixed date. It is not organic usage. The recorded single payments (`/api/v1/payments`) come from the playground, the CLI and manual tests.
+- **Automated demo traffic.** `services/traffic` runs sessions of 50 voucher calls and small withdrawals from our own buyers on a timer, so the live numbers (calls, batches, withdrawals) keep moving. It is real activity on testnet, started on 2 Dec 2026 (restarted on 3 Dec to run until 12:00 UTC) and stopped on a fixed date. It is not organic usage. The recorded single payments (`/api/v1/payments`) come from the playground, the CLI and manual tests.
 - **The fraud drill was deliberate.** One batch with one flipped bit, submitted by us. An outside watcher's challenge landed one block before ours (see `docs/evidence/drill.md`). We did not win that race.
 
 ## Performance
@@ -27,9 +27,15 @@ Honest by construction. Each line says what is true today, with where to see it.
 
 ## Not built
 - Nothing from the QoreChain-track plan is left unbuilt except what is listed here. QoreScan was run with the owner's approval: see `cbom.json`.
-- **Facilitator fee split** (a separate fee for the facilitator inside the quote): not implemented. A single payment's price (0.12 QOR) is set to cover the posting cost instead.
-- **Hosted x402-MCP charging server**: our MCP server (stdio) pays for tools from the user's own account; it does not charge MCP callers.
 - **IBC to Osmosis in production use**: one real exit was sent and arrived (E-22); there is no UI for it and no automation.
+
+## Added on 3 Dec 2026 and what each one does not do
+- **Facilitator fee split**: the fee (25% of seller earnings, `FEE_BPS`) is settled by the seller as one rollup transfer once 0.2 QOR is due, not inside each quote. It does not cover the facilitator's gas on single payments (about 0.1 QOR each); it is a protocol fee schedule on a testnet.
+- **On-chain spend cap** (`AgentSpendCap`): exact payments are checked against the payer account that signed them. For sessions the check uses the payer account the buyer *declares* at session open, and a session's credit is capped at 0.2 QOR, so a session can overspend a policy by at most that. An agent with no policy has no limit. If the chain cannot be read the check fails open and logs it. Policies are set with an EVM transaction by an owner whose ML-DSA-87 key is registered; there is no wallet UI for setting one (the page reads and tests policies).
+- **Hosted MCP server** (`POST /mcp`): stateless JSON-RPC over HTTP, no SSE and no sessions. The payment travels in `_meta["x402/payment"]`; the answer is sealed to the caller's ML-KEM key, so a plain MCP client without x402 support gets the quote but cannot pay. Our `turnstile mcp-call` command and `payMcp` SDK function do.
+- **Zero-knowledge fee audit**: a Groth16 proof over up to 16 payments per proof, setup run once locally by one contributor (testnet only; production needs a public ceremony). It proves the fee arithmetic over a committed list; it does not prove the list is the seller's complete earnings.
+- **Sealed exit files**: encrypted to the recipient's registered ML-KEM key and opened with `scripts/claim.mjs` using the recipient's own key. There is no browser unlock, because that would mean pasting a recovery phrase into a web page.
+- **Watchtower speed**: measured on real data, not re-raced against the outside bot (see README).
 
 ## Infrastructure
 - Railway services run in US East (the Singapore region failed to deploy), the database is in Singapore; Railway is on a free credit; Vercel hosts the site.

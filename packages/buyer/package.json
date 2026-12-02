@@ -17,7 +17,8 @@
     "@turnstile/x402-qorechain": "workspace:*",
     "@x402/core": "2.33.0",
     "tsx": "4.23.15",
-    "@qorechain/qoresign": "0.2.0"
+    "@qorechain/qoresign": "0.2.0",
+    "@qorechain/qoreseal": "0.1.0"
   },
   "devDependencies": {
     "typescript": "6.0.3",

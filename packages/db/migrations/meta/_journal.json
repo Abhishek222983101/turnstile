@@ -29,6 +29,13 @@
       "when": 1796219680915,
       "tag": "0003_last_galactus",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796236976399,
+      "tag": "0004_hard_wilson_fisk",
+      "breakpoints": true
     }
   ]
 }

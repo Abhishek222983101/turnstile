@@ -347,3 +347,16 @@ Cleanup runs in the operator every hour.
 | Seed | `pnpm --filter @turnstile/db seed` → 3 sellers (rating, pqready, oracle), their resources and prices, `rollups_watched` = `turnstile-1` + other public qledger rollups found by the indexer |
 | Rebuild mirror | `pnpm --filter @turnstile/indexer backfill --from <creation height>` |
 Migrations are forward-only, reviewed in PRs, applied to Neon `dev` first, then `main`.
+
+## T-20 fee_settlements (added 3 Dec 2026)
+| Column | Type | Note |
+|---|---|---|
+| id | uuid pk | |
+| seller_id | uuid fk sellers | |
+| amount_uqor | numeric(39,0) | the fee transferred |
+| fee_bps | int | the rate in force (2500) |
+| earned_uqor | numeric(39,0) | the seller's earnings when it settled |
+| nonce | numeric(20,0) | the seller's rollup nonce used |
+| l1_tx | text unique | the seller's L1 post that carried the transfer |
+| to_account | bytea | the facilitator's rollup account |
+| created_at | timestamptz | |

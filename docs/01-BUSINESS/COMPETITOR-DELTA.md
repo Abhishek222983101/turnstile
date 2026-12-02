@@ -19,3 +19,13 @@ last_updated: 2026-12-02
 | "6,120 payments, only 7 chain transactions" (dev.to, 2 Dec): batching is the story people respond to | `/app/overview` shows payments vs chain transactions live; the playground runs a 12-call session and shows 12 payments → 2 transactions; E-18: 50 calls → 1 post |
 | QorePay: spending caps and revoke for agents | buyer policy (per call, per day, allow-list) enforced before signing, also in the MCP server; shown on the playground |
 | Exit Kit: claim a withdrawal from a file | `receipts/exit-*.json` self-contained exit files are produced by the operator (built in P2); CLI claim not yet shipped |
+
+## Re-scan, 3 Dec 2026 (fest project pages, 5 searches)
+| Rival | What they show | Turnstile now |
+|---|---|---|
+| Setoff | Confidential STARK rollup; a hash-based STARK of the netting verified in Solidity; ML-KEM sealed obligations; watchtowers re-execute every rollup | We verify a **Groth16 zero-knowledge fee proof** in Solidity (private earnings), sealed answers, and our watchtower replays 21 rollups. Their proof covers a different (netting) statement. |
+| Exit Kit | Exit file encrypted to the owner's ML-KEM key, bound to an ML-DSA-87 recipient card, unlocked in the browser | Sealed exit files (ML-KEM-1024, aad-bound) with a CLI unlock and the 8-check claim. **No browser unlock and no recipient card**: a known gap. |
+| QorePay, Invoice Leash, QoreGuard, Breakglass, Hando | Limits enforced on chain for AI agents (per-tx and daily caps, allow-lists, expiry, revoke) | `AgentSpendCap` on chain with PQC-gated owner, enforced by the facilitator on real x402 payments; nobody else settles per-call API payments in a rollup. |
+| LatticeWard, QorePay | 402 paid API, agent-buys-data, MCP tool | Hosted MCP server that charges per call, sealed answers, sessions at 1.3 s per call. |
+| Coherence, LedgerPump | Rollups with signed batches and watchtower checks for other domains | Same rollup basics; ours carries a payments network, IBC exit, Solidity receipts. |
+| Vigil, Wicketgate | Not found on the fest site by these searches; last scan: Vigil 61 batches and a receipts contract; Wicketgate staked instant exits | We do not claim to beat numbers we could not re-read. |

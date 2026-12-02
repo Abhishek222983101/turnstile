@@ -29,6 +29,8 @@ export interface SessionCfg {
   verifyMessage: MessageVerifier;
   /** posts the voucher bytes into the rollup inbox with the seller's own L1 key */
   redeem: (bytes: Uint8Array) => Promise<{ tx: string }>;
+  /** on-chain spending cap check for the declared payer account (AgentSpendCap via the facilitator); refuse the session if it says no */
+  capCheck?: (payer: string, payTo: string, amountUqor: bigint) => Promise<{ ok: boolean; reason: string }>;
   now?: () => number;
 }
 export interface SessionTerms { sessionId: string; sessionAccount: string; payTo: string; creditLimitUqor: string; redeemEveryUqor: string; priceUqor: string; epoch: number; epochNonce: string; expiresAt: number; sellerSig: string }
@@ -56,6 +58,7 @@ export class SessionManager {
     if (!ok) return { status: 403, error: { code: "bad_link", message: "the link signature (qor1 → session account) does not verify against the chain" } };
     let want: bigint; try { want = BigInt(b.creditUqor); } catch { return { status: 400, error: { code: "bad_credit", message: "creditUqor must be an integer" } }; }
     if (want <= 0n) return { status: 400, error: { code: "bad_credit", message: "creditUqor must be positive" } };
+    if (c.capCheck) { const v = await c.capCheck(b.payer, c.payTo, c.priceUqor).catch(() => undefined); if (v && !v.ok) return { status: 403, error: { code: v.reason, message: `refused by the agent's on-chain spending cap (${v.reason})` } }; }
     const info = await c.accountInfo(b.sessionAccount);
     const credit = [want, info.balance, c.maxCreditUqor].reduce((a, x) => (x < a ? x : a));
     if (credit < c.priceUqor) return { status: 402, error: { code: "session_not_funded", message: `the session account holds ${info.balance} uqor on the rollup; fund it first (needs at least ${c.priceUqor})` } };

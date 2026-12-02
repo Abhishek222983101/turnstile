@@ -32,6 +32,17 @@ export class RollupWatch {
     this.replayer = new RollupReplayer(d.rest, { chainId: d.chainId, rollupId: id });
   }
 
+  private lastWarm = 0;
+  private warming = false;
+  /** Read new inbox entries into memory (called on every block) so a batch is judged without a transaction-index search on the critical path. */
+  async warm(): Promise<void> {
+    if (this.warming || Date.now() - this.lastWarm < 1200) return; // one read in flight at a time: a full index search takes seconds
+    this.warming = true; this.lastWarm = Date.now();
+    try { const i = await this.d.rest.getInbox(this.id); await this.replayer.prefetch(Number(i.headSequence)); }
+    catch (e) { this.d.log.warn({ event: "prefetch_failed", rollup: this.id, err: ops.errText(e) }); }
+    finally { this.warming = false; }
+  }
+
   /** Check for new batches; coalesces overlapping triggers (a block arriving mid-check schedules exactly one more pass). */
   async check(): Promise<void> {
     if (this.busy) { this.again = true; return; }
@@ -98,7 +109,7 @@ export class RollupWatch {
     try { fc = buildFraudCase({ chainId: this.d.chainId, rollupId: this.id }, b, r); }
     catch (e) { log.error({ event: "fraud_proof_failed", rollup: this.id, batch: b.batchIndex, err: ops.errText(e) }); return; }
     if (!fc.fraud) { log.error({ event: "challenge_refused_locally", rollup: this.id, batch: b.batchIndex, why: "checkQledgerFraud says the batch is honest; never send a challenge that would lose" }); return; }
-    const before = BigInt(await rest.getBalance(tx.address));
+    const beforeP = rest.getBalance(tx.address).then(BigInt); // read in parallel with the send: nothing waits for it
     const t0 = Date.now();
     let o: ops.Outcome;
     try { o = ops.txOutcome(await tx.challengeBatch({ rollupId: this.id, batchIndex: b.batchIndex, proof: fc.proof }, { fee: "auto" })); } catch (e) { o = ops.thrownOutcome(e); }
@@ -108,7 +119,7 @@ export class RollupWatch {
     log[o.ok ? "warn" : "error"]({ event: o.ok ? "challenge_sent" : "challenge_failed", rollup: this.id, batch: b.batchIndex, tx: o.tx || undefined, ...detail, ms: doneMs - t0 });
     await store.event({ rollupId: this.id, batchIndex: b.batchIndex, kind: "challenge_sent", expectedRoot: Buffer.from(fc.honest.stateRoot).toString("hex"), postedRoot: b.stateRoot, lagMs: challengeMs, detail, l1Height: o.height || undefined });
     if (o.ok) {
-      this.challenged.set(b.batchIndex, { tx: o.tx, sentMs: doneMs, balanceBefore: before });
+      this.challenged.set(b.batchIndex, { tx: o.tx, sentMs: doneMs, balanceBefore: await beforeP.catch(() => 0n) });
       await store.challenge({ rollupId: this.id, batchIndex: b.batchIndex, challenger: tx.address, proofHash: createHash("sha256").update(fc.proof).digest(), l1Tx: o.tx, outcome: "pending" });
     }
   }

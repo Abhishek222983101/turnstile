@@ -4,10 +4,11 @@ import { cors } from "hono/cors";
 import { isCanonicalQorAddress, type RestClient } from "@qorechain/rdk";
 import { honoPaid, type Seller } from "@turnstile/seller";
 import { ev, type Logger } from "@turnstile/core";
+import { mountMcp, type McpTool } from "./mcp-http.ts";
 import { NotFound, ORACLE_QUERIES, oracle, pqReadiness, rateRollup, restReader } from "./data.ts";
 
 export interface SellerSetup { slug: "rating" | "pqready" | "oracle"; seller: Seller; priceUqor: string; address: string; payTo: string }
-export interface AppOpts { setups: Record<SellerSetup["slug"], SellerSetup>; rest: RestClient; restUrl: string; log: Logger; version: string; startedAt: string;
+export interface AppOpts { baseUrl?: string; setups: Record<SellerSetup["slug"], SellerSetup>; rest: RestClient; restUrl: string; log: Logger; version: string; startedAt: string;
   minBondUqor: bigint; watched: (rollupId: string) => Promise<boolean | null>;
   /** rating's supplier: when set, the rating handler BUYS its chain facts from the oracle seller, inside the rollup */
   buyFromOracle?: (query: string) => Promise<{ data: unknown; tx: string; paymentId: string; amount: string } | undefined> }
@@ -16,7 +17,7 @@ const err = (c: Context, status: 400 | 404, code: string, message: string) => c.
 
 export function createSellersApp(o: AppOpts) {
   const app = new Hono();
-  app.use("*", cors({ origin: "*", exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"], allowHeaders: ["PAYMENT-SIGNATURE", "Content-Type"] }));
+  app.use("*", cors({ origin: "*", exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE"], allowHeaders: ["PAYMENT-SIGNATURE", "Content-Type", "mcp-protocol-version", "mcp-session-id", "accept"] }));
   app.use("*", async (c, next) => { const t0 = Date.now(); await next(); ev(o.log, "http", { method: c.req.method, path: new URL(c.req.url).pathname, status: c.res.status, ms: Date.now() - t0 }); });
 
   app.get("/health", (c) => c.json({ service: "sellers", ok: true, version: o.version, startedAt: o.startedAt, sellers: Object.values(o.setups).map((s) => s.slug) }));
@@ -60,6 +61,18 @@ export function createSellersApp(o: AppOpts) {
   app.get("/v1/oracle/:query{.+}", honoPaid(O.seller, spec(O, "oracle", "Raw QoreChain facts as JSON (params, rollups, batches, inbox, anchors, balances)"),
     async (c) => ({ body: await oracle(o.rest, c.req.param("query")!) }),
     async (c) => { const q = c.req.param("query")!; const [k] = q.split("/"); if (!["params", "height", "rollups", "rollup", "batches", "inbox", "anchors", "balance", "pqc"].includes(k!)) return err(c, 404, "unknown_query", `try: ${ORACLE_QUERIES.join(", ")}`); return undefined; }));
+
+  // hosted MCP server that charges per tool call (x402 over MCP)
+  const tools: McpTool[] = [
+    { name: "rollup_risk_rating", seller: "rating", description: "Risk rating (0-100) of a QoreChain rollup from its live batches, anchors, bond and window.", props: { rollup_id: { type: "string", description: "rollup id, e.g. turnstile-1" } }, required: ["rollup_id"],
+      check: (a) => /^[a-z0-9][a-z0-9-]{0,62}$/.test(a.rollup_id!) ? undefined : "rollup id: lower-case letters, digits, dashes",
+      run: async (a) => { const bought = await o.buyFromOracle?.(`rollup/${a.rollup_id}`).catch(() => undefined); const rating = await rateRollup(restReader(o.rest), a.rollup_id!, { minBondUqor: o.minBondUqor, watched: o.watched }); return bought ? { ...rating, supplyChain: { supplier: "oracle", payment: bought.paymentId, tx: bought.tx } } : rating; } },
+    { name: "pq_readiness", seller: "pqready", description: "Post-quantum readiness report for a qor1 account.", props: { address: { type: "string", description: "a qor1 address" } }, required: ["address"],
+      check: (a) => isCanonicalQorAddress(a.address!) ? undefined : "expected a canonical qor1 address", run: (a) => pqReadiness(o.rest, o.restUrl, a.address!) },
+    { name: "chain_oracle", seller: "oracle", description: "Raw QoreChain facts as JSON (params, height, rollups, rollup/<id>, balance/<qor1>, pqc/<qor1>).", props: { query: { type: "string", description: "params | height | rollups | rollup/<id> | batches/<id> | inbox/<id> | anchors/<id> | balance/<qor1> | pqc/<qor1>" } }, required: ["query"],
+      check: (a) => ["params", "height", "rollups", "rollup", "batches", "inbox", "anchors", "balance", "pqc"].includes(a.query!.split("/")[0]!) ? undefined : "unknown query", run: (a) => oracle(o.rest, a.query!) },
+  ];
+  mountMcp(app, { setups: o.setups, tools, base: o.baseUrl ?? "", log: o.log, version: o.version });
 
   app.onError((e, c) => {
     if (e instanceof NotFound) return c.json({ error: "not_found", message: e.message }, 404);

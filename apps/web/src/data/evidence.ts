@@ -29,6 +29,11 @@ export const EVIDENCE: Evidence[] = [
   { id: "E-24", feature: "Sign In With QoreChain", what: "Seller sign-in with SIWQ v1: message, single-use nonce bound to the exact issued text, domain and expiry checked, ML-DSA-87 signature checked against the key registered on chain; a replay, a tampered message and another account's signature are refused (7 live checks)", at: "2026-12-02 22:00 IST", code: "scripts/siwq-check.mjs", note: "no transaction: an off-chain proof of key control" },
   { id: "E-25", feature: "Exit file claim", what: "A withdrawal exit file verifies on 8 checks from the file and the chain alone, and claiming it again is refused by the chain (already paid)", at: "2026-12-02 21:45 IST", code: "scripts/claim.mjs", note: "no new transaction" },
   { id: "E-26", feature: "Crypto inventory (CBOM)", what: "QoreScan (QoreChain's tool, binary SHA-256 verified) produced a CycloneDX 1.6 cryptographic inventory: 48 components including ML-DSA-87, ML-KEM-1024, the 5 listed addresses, the Solidity contract and our public TLS endpoints; no key material is in it", at: "2026-12-02 22:40 IST", code: "cbom.json", note: "no transaction; also run in CI" },
+  { id: "E-27", feature: "Facilitator fee split", what: "Each seller paid the facilitator 25% of its earnings as one ML-DSA-44 rollup transfer posted with the seller's own key: rating 0.541 QOR (this tx), pqready 0.413 QOR (880999EC…), oracle 0.6995 QOR (88C46432…). The facilitator's rollup account then held 1.6535 QOR, the sum", tx: "028DB2132B5AE55FD4C0349819BA66B755357AF9731D1E5951FC2BD938C99C77", at: "2026-12-02 00:22 IST", code: "packages/seller/src/fees.ts", note: "L1 transaction" },
+  { id: "E-28", feature: "On-chain agent spend cap", what: "AgentSpendCap deployed on QoreChain EVM at 0x16c2cb5600d37195C88fde5327771652b1d02dFd: per-call, 24 h and seller-list limits per agent; only an owner with a registered and proven ML-DSA-87 key (pqcKeyStatus precompile) can set one", tx: "0x0781630b7d0a7b6d3079087a4f37878611671c633e1f8584a2b243be03abdac3", at: "2026-12-03 00:28 IST", code: "contracts/src/AgentSpendCap.sol", note: "EVM transaction", evm: true },
+  { id: "E-29", feature: "Spend cap enforced", what: "Policy for the demo agent set on chain (0.15 QOR per call, 5 QOR a day, 3 sellers); then revoked (0x117faba5…); a real payment was refused by the facilitator with cap_revoked; the policy was set again (0xaec28a9a…) and the next payment succeeded", tx: "0x117faba51b82fd874605f3d25d599a0e6458b9e0a6a538d9d3703284c60bfb7e", at: "2026-12-03 00:33 IST", code: "services/facilitator/src/cap.ts", note: "EVM transaction (revoke)", evm: true },
+  { id: "E-30", feature: "Hosted MCP that charges per call", what: "A hosted MCP endpoint (POST /mcp on the sellers service) priced a tool call with a signed quote; the buyer paid 0.12 QOR inside the rollup over MCP and got the answer sealed to its key. A call with a bad argument was refused without a charge", tx: "81359A7A715007A4F6F5085D27BCEF15553C34102DFBC5EBF02BED4924076D28", at: "2026-12-03 00:47 IST", code: "services/sellers/src/mcp-http.ts", note: "L1 transaction" },
+  { id: "E-31", feature: "Zero-knowledge fee audit", what: "A Groth16 proof (3,753 constraints, from 13 real payments) that a seller's fee is exactly 25% of its earnings was verified by the FeeAudit contract with the BN254 pairing precompile (valid: true; fee lowered by 1 uqor: false) and recorded on chain, 300,404 gas", tx: "0xb477295f885e65e7a9d73aec11db05d22f6e4284d9e789c36a88aa4fe118c50c", at: "2026-12-03 01:28 IST", code: "packages/zk/circuits/fee_audit.circom", note: "EVM transaction", evm: true },
 ];
 
 /** The deployed Solidity verifier (EVM 9800): rebuilds each anchor message and checks it with the pqcVerify precompile. */
@@ -37,3 +42,19 @@ export const EVM_RPC = "https://evm-testnet.qore.host";
 
 /** The public demo buyer's rollup account (64 hex): the QoreX deposit page credits it. */
 export const DEMO_BUYER_ACCOUNT = "4c69e3831a169fbd81fa4b86834dd5e014c646026beb8c3adb9c21cd9bd3df80";
+
+export const CAP_CONTRACT = "0x16c2cb5600d37195C88fde5327771652b1d02dFd";
+export const CAP_TXS = [
+  { what: "AgentSpendCap deployed", tx: "0x0781630b7d0a7b6d3079087a4f37878611671c633e1f8584a2b243be03abdac3" },
+  { what: "Policy set for the demo agent (0.15 QOR per call, 5 QOR per day, 3 sellers)", tx: "0x0b22a751036d783b38a758e763a855415851f587d774b5150e7746f3d0f0e57a" },
+  { what: "Policy revoked: the next payment was refused with cap_revoked", tx: "0x117faba51b82fd874605f3d25d599a0e6458b9e0a6a538d9d3703284c60bfb7e" },
+  { what: "Policy set again: payments pass", tx: "0xaec28a9a7aae1648ba9dd0adc7353346ed0a64b25ce11c612b657fd94fdcd270" },
+];
+
+export const FEE_AUDIT_CONTRACT = "0xAE05f8faDD76F827B3e80A3382a54cF31A4549A5";
+export const FEE_VERIFIER_CONTRACT = "0x4E499B476A556F1086B0813f104637C469F21205";
+export const ZK_TXS = [
+  { what: "Groth16 verifier deployed", tx: "0xc305f06c626a87dfd8914f2c42419ce62a7eea9250ac2688d2150daa9e4180f3" },
+  { what: "FeeAudit deployed", tx: "0x16c507c76119fefef41bfac4baadf08236419252eb1195418d727796d90b8e8f" },
+  { what: "Fee proof recorded on chain (300,404 gas)", tx: "0xb477295f885e65e7a9d73aec11db05d22f6e4284d9e789c36a88aa4fe118c50c" },
+];

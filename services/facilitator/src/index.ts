@@ -1,12 +1,14 @@
 // services/facilitator — x402 facilitator for cosmos:qorechain-diana (docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md §8.7).
 import { serve } from "@hono/node-server";
 import { createRequire } from "node:module";
-import { loadEnv, loadRoleKey, makeLogger, ev, errText, EffectiveLedger, restInbox, connectRoleTx, restClient, CHAIN_ID, messageSigner, sealKeys, sha256Hex, type RoleKey } from "@turnstile/core";
+import { l2Account, loadEnv, loadRoleKey, makeLogger, ev, errText, EffectiveLedger, restInbox, connectRoleTx, restClient, CHAIN_ID, messageSigner, sealKeys, sha256Hex, type RoleKey } from "@turnstile/core";
 import { ExactFacilitator, chainVerifier, hasRegistryKemKey } from "@turnstile/x402-qorechain";
-import { db, sellers } from "@turnstile/db";
+import { db, sellers, feeSummary, DEFAULT_FEE_BPS } from "@turnstile/db";
 import { createApp, type SellerAuth } from "./app.ts";
 import { NeonStore } from "./store.ts";
 import { RdkPoster } from "./poster.ts";
+import { CapGuard } from "./cap.ts";
+import { sql } from "@turnstile/db";
 
 const env = loadEnv(["FACILITATOR_TOKEN_SECRET"] as const);
 const log = makeLogger("facilitator");
@@ -43,7 +45,17 @@ const sellerList = async () => {
   return sellerCache.rows;
 };
 
+const capContract = process.env.CAP_CONTRACT ?? (process.env.CAP_OFF ? undefined : "0x16c2cb5600d37195C88fde5327771652b1d02dFd");
+const capGuard = capContract ? new CapGuard(capContract as `0x${string}`, process.env.QORE_EVM ?? "https://evm-testnet.qore.host", async (agent) => {
+  const r = (await d.execute(sql`select (coalesce((select sum(amount_uqor) from payments where payer = decode(${agent},'hex') and status in ('verified','queued','posted','batched','final') and created_at > now() - interval '24 hours'),0)
+    + coalesce((select sum(redeemed_uqor + cumulative_uqor) from sessions where payer = decode(${agent},'hex') and updated_at > now() - interval '24 hours'),0))::text as spent`)).rows as { spent: string }[];
+  return BigInt(r[0]?.spent ?? "0");
+}) : undefined;
+const feeBps = Number(process.env.FEE_BPS ?? DEFAULT_FEE_BPS);
+const feePayee = key.l2Seed ? l2Account(key).accountIdHex : undefined;
 const app = createApp({
+  cap: capGuard ? { contract: capGuard.contract, check: (a, s2, n) => capGuard.check(a, s2, n), policy: (a) => capGuard.policy(a) } : undefined,
+  fees: feePayee ? { bps: feeBps, payee: feePayee, summary: async () => (await feeSummary(d, feeBps)).map((r) => ({ ...r, earnedUqor: String(r.earnedUqor), owedUqor: String(r.owedUqor), settledUqor: String(r.settledUqor), unsettledUqor: String(r.unsettledUqor) })) } : undefined,
   fac, log, rollupId: env.ROLLUP_ID, sellers: sellerList, tokenSecret: env.FACILITATOR_TOKEN_SECRET,
   balanceUqor: () => poster.balanceUqor(), minBalanceUqor: BigInt(process.env.FACILITATOR_MIN_BALANCE_UQOR ?? "10000000"),
   lastPostHeight: () => poster.lastHeight,

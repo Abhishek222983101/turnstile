@@ -23,3 +23,8 @@ apps/web/.next/
 apps/web/next-env.d.ts
 .vercel
 .env*
+
+# zk setup intermediates (the final zkey, wasm, r1cs and vkey are kept)
+packages/zk/build/*.ptau
+packages/zk/build/fee_audit_0.zkey
+receipts-sealed-*.json

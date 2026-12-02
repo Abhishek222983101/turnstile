@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import ws from "ws";
 import * as schema from "./schema.ts";
 export * from "./schema.ts";
+export { feeSummary, DEFAULT_FEE_BPS, type FeeRow } from "./fees.ts";
 
 neonConfig.webSocketConstructor = ws as never;
 const pools = new Map<string, Pool>();

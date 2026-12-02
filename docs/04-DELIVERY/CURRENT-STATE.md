@@ -57,3 +57,6 @@ last_updated: 2026-12-02
 | Automated demo traffic | real activity, disclosed; runs locally from the owner's machine (not in GitHub/Railway) until 23:30 IST | LIMITS.md, /app/overview |
 | PROOF.md, LIMITS.md, SECURITY.md, AI_USAGE.md, THREAT_MODEL.md, cover, og, video script, project-page copy | done | repo root, docs/06-HANDOFF |
 | **Not built / needs the owner** | IBC cash-out; QoreX deposit and SIWQ (need a wallet); QoreScan CBOM (binary download not approved); video recording and the project page (owner) | LIMITS.md |
+
+## 3 Dec 2026 update
+Built and live: facilitator fee split (E-27), `AgentSpendCap` with facilitator enforcement and a real refuse/pass proof (E-28, E-29), hosted charging MCP server (E-30), zero-knowledge fee audit verified in Solidity (E-31), sealed exit files, watchtower prefetch (decision path 0.3 s on real data; live about 2 s from block time), caps and zk pages. Not done: the outside-bot race was not re-run (operator holds 713 QOR, a drill costs a 1,000 QOR bond), no browser unlock for sealed exits, no public ZK ceremony.

@@ -5,7 +5,7 @@ import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { SettleRequestSchemaLike } from "./schema.ts";
 import type { ExactFacilitator } from "@turnstile/x402-qorechain";
 import { X402_NETWORK, X402_VERSION } from "@turnstile/x402-qorechain";
-import { ev, type Logger, hexToBytes } from "@turnstile/core";
+import { ev, type Logger, hexToBytes, ExactPayload } from "@turnstile/core";
 
 export interface SellerAuth { slug: string; payTo: string }
 export interface AppDeps {
@@ -18,6 +18,10 @@ export interface AppDeps {
   lastPostHeight: () => number;
   account: (idHex: string) => Promise<{ balance: string; nonce: string; ledgerNonce: string; seq: number; linked: boolean }>;
   postUsage?: (a: { envelope: Uint8Array; paymentId: string; seller: SellerAuth }) => Promise<{ tx: string; seq: number; bytes: number }>;
+  /** facilitator fee schedule: sellers pay `bps` of their earnings to `payee` (a rollup account) as a qledger transfer */
+  fees?: { bps: number; payee: string; summary: () => Promise<unknown> };
+  /** on-chain agent spending caps (AgentSpendCap.sol); absent = no cap checks */
+  cap?: { contract: string; check: (agent: string, seller: string, amountUqor: bigint) => Promise<{ ok: boolean; reason: string }>; policy: (agent: string) => Promise<unknown> };
   version: string; startedAt: string; rateLimitPerMin?: number;
 }
 
@@ -50,6 +54,19 @@ export function createApp(d: AppDeps) {
     extensions: [], signers: { [X402_NETWORK]: d.fac.getSigners() },
   }));
 
+  app.get("/cap/policy/:agent", async (c) => {
+    const a = c.req.param("agent"); if (!d.cap) return c.json({ error: { code: "no_cap", message: "caps not configured" } }, 404);
+    if (!/^[0-9a-f]{64}$/.test(a)) return c.json({ error: { code: "bad_account", message: "64 hex chars expected" } }, 400);
+    return c.json({ contract: d.cap.contract, agent: a, policy: await d.cap.policy(a) });
+  });
+  app.get("/cap/check", async (c) => {
+    const { agent = "", seller = "", amount = "" } = c.req.query(); if (!d.cap) return c.json({ error: { code: "no_cap", message: "caps not configured" } }, 404);
+    if (!/^[0-9a-f]{64}$/.test(agent) || !/^[0-9a-f]{64}$/.test(seller) || !/^\d+$/.test(amount)) return c.json({ error: { code: "bad_request", message: "agent, seller (64 hex) and amount (uqor) required" } }, 400);
+    return c.json({ contract: d.cap.contract, ...(await d.cap.check(agent, seller, BigInt(amount))) });
+  });
+  app.get("/fees/terms", (c) => d.fees ? c.json({ bps: d.fees.bps, payee: d.fees.payee, rollupId: d.rollupId, rule: "fee = floor(earned x bps / 10000); the seller pays it as one qledger transfer, posted with its own L1 key" }) : c.json({ error: { code: "no_fees", message: "fees not configured" } }, 404));
+  app.get("/fees", async (c) => d.fees ? c.json(await d.fees.summary()) : c.json({ error: { code: "no_fees", message: "fees not configured" } }, 404));
+
   app.get("/health", async (c) => {
     let bal = 0n; try { bal = await d.balanceUqor(); } catch { /* chain unreachable */ }
     const ok = bal >= d.minBalanceUqor;
@@ -74,6 +91,16 @@ export function createApp(d: AppDeps) {
     if (paymentRequirements.payTo !== seller.payTo) {
       return c.json(kind === "verify" ? { isValid: false, invalidReason: "recipient_mismatch", invalidMessage: "payTo is not this seller's account" }
         : { success: false, errorReason: "recipient_mismatch", errorMessage: "payTo is not this seller's account", transaction: "", network: X402_NETWORK }, 200);
+    }
+    if (d.cap) { // the agent's on-chain policy is checked before anything is verified or posted
+      let verdict: { ok: boolean; reason: string } | undefined;
+      try { const payer = ExactPayload.parse(paymentPayload.payload).payer; verdict = await d.cap.check(payer, paymentRequirements.payTo, BigInt(paymentRequirements.amount)); }
+      catch (e) { ev(d.log, "cap.unreadable", { error: (e as Error).message.slice(0, 120) }); }
+      if (verdict && !verdict.ok) {
+        ev(d.log, "cap.refused", { reason: verdict.reason, seller: seller.slug, amount: paymentRequirements.amount });
+        const msg = `refused by the agent's on-chain spending cap (${verdict.reason}); contract ${d.cap.contract}`;
+        return c.json(kind === "verify" ? { isValid: false, invalidReason: verdict.reason, invalidMessage: msg } : { success: false, errorReason: verdict.reason, errorMessage: msg, transaction: "", network: X402_NETWORK }, 200);
+      }
     }
     const res = kind === "verify" ? await d.fac.verify(paymentPayload, paymentRequirements) : await d.fac.settle(paymentPayload, paymentRequirements);
     return c.json(res);

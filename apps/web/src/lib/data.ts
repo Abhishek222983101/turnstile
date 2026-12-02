@@ -3,6 +3,8 @@
 import "server-only";
 import { createRdkClient, RestClient, type BatchView } from "@qorechain/rdk";
 import { db, sql } from "@turnstile/db";
+import { ops } from "@turnstile/core";
+import { fetchMlkemPublicKey } from "@qorechain/qoreseal/network";
 import { EVIDENCE, EXPLORER } from "@/data/evidence";
 
 export const ROLLUP = process.env.ROLLUP_ID ?? "turnstile-1";
@@ -176,4 +178,25 @@ export async function txStatus(hash: string) {
     const j = (await r.json()) as { tx_response: { height: string; code: number; timestamp: string } };
     return { found: true as const, height: Number(j.tx_response.height), code: j.tx_response.code, time: j.tx_response.timestamp };
   } catch { return { found: false as const }; }
+}
+
+/** Exit file for one withdrawal, encrypted to the recipient's ML-KEM-1024 key from the chain registry (or plain with ?plain=1). */
+export async function getExit(batch: number, index: string, sealed: boolean): Promise<{ status: number; body: unknown }> {
+  if (!Number.isInteger(batch) || !/^\d+$/.test(index)) return { status: 400, body: { error: { code: "bad_request", message: "batch and withdrawal index must be integers" } } };
+  const r = await one(sql`select exit_file from receipts where rollup_id=${ROLLUP} and batch_index=${batch} and exit_file is not null and exit_file->'withdrawal'->>'index'=${index} limit 1`);
+  if (!r?.exit_file) return { status: 404, body: { error: { code: "exit_not_found", message: "no exit file for that withdrawal (the batch must be anchored, and the withdrawal committed in it)" } } };
+  const exit = ops.ExitFile.parse(r.exit_file);
+  if (!sealed) return { status: 200, body: exit };
+  try {
+    const key = await fetchMlkemPublicKey({ rest: REST_URL, address: exit.withdrawal.recipient });
+    return { status: 200, body: ops.sealExit(exit, key) };
+  } catch { return { status: 409, body: { error: { code: "kem_key_not_registered", message: `${exit.withdrawal.recipient} has no ML-KEM key in the chain registry, so the file cannot be sealed to it; use ?plain=1 or register a key (registerKemKey)` } } }; }
+}
+
+export async function getFees() {
+  const { feeSummary, DEFAULT_FEE_BPS } = await import("@turnstile/db");
+  const f = await fetch(`${SERVICES.facilitator}/fees/terms`, { signal: AbortSignal.timeout(8000), cache: "no-store" }).then((r) => r.ok ? r.json() : undefined).catch(() => undefined) as { bps: number; payee: string } | undefined;
+  const rows = await feeSummary(db(), f?.bps ?? DEFAULT_FEE_BPS);
+  const total = rows.reduce((a, r) => a + r.settledUqor, 0n);
+  return { bps: f?.bps ?? DEFAULT_FEE_BPS, payee: f?.payee ?? null, settledTotalUqor: total.toString(), sellers: rows.map((r) => ({ slug: r.slug, earnedUqor: r.earnedUqor.toString(), owedUqor: r.owedUqor.toString(), settledUqor: r.settledUqor.toString(), unsettledUqor: r.unsettledUqor.toString(), settlements: r.settlements })) };
 }

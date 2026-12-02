@@ -23,3 +23,6 @@ last_updated: 2026-12-02
 | 19:32 | E-18a: session funded (0.2 QOR to a fresh session account) | — | 73B661F296428432856815949226AC944DEE1DEBC63D59425466056E84FBCCB5 |
 | 19:33 | E-18b: 50 voucher calls settled by one redemption (0.1 QOR), session nonce 0→1 | — | 7C59A7BA832D50AAC93B0DF307C56AAF5015136131A2D3C23A399EC85E2B75D5 |
 | 19:40 | E-19: MCP server over stdio paid by session vouchers; redeemed open sessions on exit | — | 0623B6C75531191627A1500FB670068693598FB9C7C663D8EC500E81789FFA17 |
+
+## 3 Dec 2026 (IST)
+- 00:22 three fee transfers (E-27); 00:28 `AgentSpendCap` deployed (E-28); 00:32 to 00:36 revoke, refused payment, set again, passing payment (E-29); 00:47 hosted MCP paid call (E-30); 01:28 FeeAudit verifier deployed and proof recorded (E-31).

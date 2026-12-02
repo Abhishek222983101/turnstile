@@ -6,6 +6,7 @@ import {
   buildSettlementReceipt, verifySettlementReceipt, qorehash, qledgerWithdrawalLeaf, qledgerWithdrawalProof, bytesToHex, hexToBytes,
   receiptSchemaError, type RdkClient, type RdkTxClient, type SettlementReceipt, type QledgerWithdrawal,
 } from "@qorechain/rdk";
+import { seal, open, envelopeToText, envelopeFromText, type SealKeyPair } from "@qorechain/qoreseal";
 import { hexNo0x, isFinalStatus, txOutcome, thrownOutcome } from "./chain.ts";
 
 export const RDK_CHECKS = ["rollupLayerBinding", "batchStateRoot", "anchorOnChain", "creatorAuthority", "pqcSignature", "chainBinding"] as const;
@@ -126,4 +127,25 @@ export function flipOneByte(text: string, pos: number): string {
   const c = text[pos] ?? "x";
   const repl = /[0-9a-f]/.test(c) ? (c === "0" ? "1" : "0") : c === "x" ? "y" : "x";
   return text.slice(0, pos) + repl + text.slice(pos + 1);
+}
+
+// ---- sealed exit file (closes the Exit Kit gap): the exit file encrypted with ML-KEM-1024 to the withdrawal recipient's registered key ----
+export const SEAL_PURPOSE_EXIT = "turnstile/exit/v1";
+export const SealedExit = z.object({ v: z.literal(1), kind: z.literal("turnstile/exit-sealed"), chainId: z.string(), rollupId: z.string(), batchIndex: z.number().int(), withdrawalIndex: z.string(), recipient: z.string(), envelope: z.string(),
+  note: z.string().optional() });
+export type SealedExit = z.infer<typeof SealedExit>;
+const exitAad = (rollupId: string, batchIndex: number, withdrawalIndex: string, recipient: string) => new TextEncoder().encode(`${SEAL_PURPOSE_EXIT}|${rollupId}|${batchIndex}|${withdrawalIndex}|${recipient}`);
+
+/** Encrypt an exit file to `mlkemPublicKey` (the recipient's key from the chain KEM registry). Only the key holder can read it; the aad binds it to this withdrawal. */
+export function sealExit(e: ExitFile, mlkemPublicKey: Uint8Array): SealedExit {
+  const env = seal({ chainId: e.chainId, purpose: SEAL_PURPOSE_EXIT, mode: "mlkem", recipients: [{ mlkemPublicKey }], plaintext: new TextEncoder().encode(JSON.stringify(e)),
+    aad: exitAad(e.rollupId, e.batchIndex, e.withdrawal.index, e.withdrawal.recipient) });
+  return { v: 1, kind: "turnstile/exit-sealed", chainId: e.chainId, rollupId: e.rollupId, batchIndex: e.batchIndex, withdrawalIndex: e.withdrawal.index, recipient: e.withdrawal.recipient, envelope: envelopeToText(env),
+    note: "Encrypted to the recipient's ML-KEM-1024 key. Open and claim with `node scripts/claim.mjs <this file> --role <role>`." };
+}
+/** Decrypt a sealed exit file with the recipient's seal keys. Throws if the key is not the recipient's or the file was altered. */
+export function openExit(input: unknown, keys: SealKeyPair): ExitFile {
+  const s = SealedExit.parse(input);
+  const plain = open({ chainId: s.chainId, purpose: SEAL_PURPOSE_EXIT, envelope: envelopeFromText(s.envelope), keys, aad: exitAad(s.rollupId, s.batchIndex, s.withdrawalIndex, s.recipient) });
+  return ExitFile.parse(JSON.parse(new TextDecoder().decode(plain)));
 }

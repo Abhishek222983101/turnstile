@@ -37,3 +37,9 @@ Start with `AGENTS.md` (how to review and run), then `PROOF.md` (every claim →
 ## Optional
 - [docs/01-BUSINESS/DEEP-CONTEXT.md](docs/01-BUSINESS/DEEP-CONTEXT.md): track rules, rubric, related work
 - [AI_USAGE.md](AI_USAGE.md): how AI tools were used and checked
+
+## Added 3 Dec 2026
+- [packages/zk](packages/zk): zero-knowledge fee audit (Circom 2, Groth16 BN254), tested with `pnpm --filter @turnstile/zk test`; verified in Solidity by `FeeAudit` on QoreChain EVM (see /app/zk)
+- [contracts/src/AgentSpendCap.sol](contracts/src/AgentSpendCap.sol): on-chain agent spending caps, enforced by the facilitator (see /app/caps)
+- Hosted MCP server that charges per tool call: `POST https://sellers-production-9b830a21.up.railway.app/mcp`; client: `turnstile mcp-call` / `payMcp`
+- Fee split: `GET https://facilitator-production-7f4aa7c5.up.railway.app/fees`; sealed exit files: `GET /api/v1/exits/:batch/:index`

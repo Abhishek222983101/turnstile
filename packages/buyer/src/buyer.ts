@@ -29,9 +29,10 @@ export class Buyer {
     this.cfg = { restUrl: this.o.restUrl, rollupId: this.o.rollupId, chainId: this.o.chainId, facilitatorUrl: process.env.FACILITATOR_URL ?? "https://facilitator-production-7f4aa7c5.up.railway.app" };
   }
 
-  async fetch(url: string, init: RequestInit = {}): Promise<PaidResult> {
+  /** `via` swaps only the transport of the paid request itself (used for MCP: the same 402 dance over JSON-RPC); chain and facilitator calls keep using the normal fetch. */
+  async fetch(url: string, init: RequestInit = {}, via: typeof fetch = this.f): Promise<PaidResult> {
     const t0 = Date.now();
-    const first = await this.f(url, init);
+    const first = await via(url, init);
     const tChallenge = Date.now() - t0;
     if (first.status !== 402) return { status: first.status, data: await first.json().catch(() => null), ms: { total: Date.now() - t0, challenge: tChallenge, pay: 0 } };
     const header = first.headers.get(HEADER_REQUIRED);
@@ -53,7 +54,7 @@ export class Buyer {
     this.o.onStep?.({ step: "signed", ms: Date.now() - t0 - tChallenge, nonce: String((payload as { nonce?: string }).nonce ?? "") });
     const pp: PaymentPayload = { x402Version: X402_VERSION, resource: required.resource, accepted: req, payload };
     const t1 = Date.now();
-    const second = await this.f(url, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), [HEADER_SIGNATURE]: encodePaymentSignatureHeader(pp) } });
+    const second = await via(url, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), [HEADER_SIGNATURE]: encodePaymentSignatureHeader(pp) } });
     const body = await second.json().catch(() => null) as null | { envelope: string; answerHash: string; payment: { paymentId: string; quoteId: string; transaction: string } };
     if (second.status !== 200 || !body?.envelope) throw new PaymentFailed(second.status, body);
     const extra = req.extra as { quoteId: string; requestHash: string; seller: string };

@@ -44,6 +44,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ path?: string[]
         const r = await data.getReceipt(p[1]);
         return r ? ok(r, "public, s-maxage=86400") : err(404, "receipt_not_found", "no such receipt");
       }
+      case "exits": { const r = await data.getExit(Number(p[1]), p[2] ?? "", url.searchParams.get("plain") !== "1"); return Response.json(bigintSafe(r.body), { status: r.status, headers: { ...CORS, "cache-control": "no-store", ...(r.status === 200 ? { "content-disposition": `attachment; filename="exit-${p[1]}-${p[2]}${url.searchParams.get("plain") === "1" ? "" : ".sealed"}.json"` } : {}) } }); }
+      case "fees": return ok(await data.getFees());
+      case "zk": { const { verifyStored, storedProof } = await import("@/lib/zk"); if (p[1] === "verify") return ok(await verifyStored(url.searchParams.get("tamper") === "1"), "no-store"); return ok(storedProof()); }
+      case "cap": { // proxy to the facilitator's read-only cap endpoints (the contract is the source of truth)
+        const q = p[1] === "policy" ? `/cap/policy/${encodeURIComponent(p[2] ?? "")}` : p[1] === "check" ? `/cap/check${url.search}` : "";
+        if (!q) return err(404, "not_found", "use /cap/policy/:agent or /cap/check?agent=&seller=&amount=");
+        const r = await fetch(`${data.SERVICES.facilitator}${q}`, { signal: AbortSignal.timeout(10000), cache: "no-store" });
+        return Response.json(await r.json(), { status: r.status, headers: { ...CORS, "cache-control": "no-store" } });
+      }
       case "sellers": return ok(await data.listSellers());
       case "watchtower": return ok(await data.watchEvents({ rollup: url.searchParams.get("rollup") ?? undefined, kind: url.searchParams.get("kind") ?? undefined, limit: lim }));
       case "proof": return ok(data.proofList(), "public, s-maxage=60");
@@ -55,7 +64,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ path?: string[]
         if (p[1] === "logout") return new Response(null, { status: 302, headers: { location: "/app/seller", "set-cookie": `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`, "cache-control": "no-store" } });
         return err(404, "not_found", "unknown siwq route");
       }
-      default: return err(404, "not_found", "unknown route; see /api/v1/status, /rollup, /batches, /payments, /receipts, /sellers, /watchtower/events, /proof");
+      default: return err(404, "not_found", "unknown route; see /api/v1/status, /rollup, /batches, /exits/:batch/:index, /fees, /payments, /receipts, /sellers, /watchtower/events, /proof");
     }
   } catch (e) {
     console.error("api error", p.join("/"), (e as Error).message);
@@ -65,6 +74,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ path?: string[]
 
 export async function POST(req: Request, ctx: { params: Promise<{ path?: string[] }> }) {
   const p = (await ctx.params).path ?? [];
+  if (p[0] === "exits" && p[1] === "verify") { // verify an opened (plain) exit file against the chain: public data only
+    const { ops } = await import("@turnstile/core"); const body = await req.json().catch(() => undefined);
+    if (!body) return err(400, "bad_request", "an exit file (JSON) is required");
+    const v = await ops.verifyExit(body, { rdk: createRdkClient({ network: "testnet" }) });
+    return Response.json({ valid: v.valid, mode: v.mode, checks: v.checks, failedCheck: v.failedCheck, explain: v.explain }, { headers: CORS });
+  }
   if (p[0] === "receipts" && p[1] === "verify") return verify(req);
   if (p[0] === "receipts" && p[1] === "verify-evm") return verifyEvm(req);
   if (p[0] === "siwq" && p[1] === "nonce") {

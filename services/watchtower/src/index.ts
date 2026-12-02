@@ -29,12 +29,14 @@ let blocks = 0;
 
 async function onBlock(b: { height: number; timeMs: number; seenMs: number; via: string }) {
   blocks++;
+  void ours.warm();
   await ours.check();
   processedHeight = b.height;
   if (blocks % 20 === 0) void store.setCursor(`watchtower:${env.ROLLUP_ID}`, b.height);
 }
 
 log.info({ event: "boot", watchtower: tx?.address ?? null, rollup: env.ROLLUP_ID, windowSecs: window, canChallenge: !!tx, db: store.enabled });
+await ours.warm();                  // one read of the whole inbox, so the pre-sync below judges every batch from memory
 await ours.check();                 // pre-sync before declaring healthy
 feed.start();
 // other rollups: discover every minute, sweep every 20 s (read only)

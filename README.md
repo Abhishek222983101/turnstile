@@ -50,6 +50,7 @@ flowchart LR
 - First withdrawal with a Merkle proof `3F164F4E…`; replaying it was refused by the chain `39F58707…`.
 - Fraud drill: a deliberately wrong batch was detected in 1.8 s and rejected; **an outside watcher's challenge landed one block before ours** (`32340585…` vs `C3AA7796…`): [`docs/evidence/drill.md`](docs/evidence/drill.md).
 - **IBC exit:** 0.01 QOR left the rollup, crossed to Osmosis testnet over IBC and arrived (E-22). **Agent supply chain:** the rating API paid the oracle API inside the rollup (E-23). **Sign-in:** 7 live checks incl. replay, tamper and wrong-account refusals (E-24). **Exit file:** verifies on 8 checks from the file and the chain alone (E-25).
+- **Facilitator fee split (E-27):** each seller paid the facilitator 25% of its earnings as one rollup transfer; the facilitator's rollup account held the sum (1.6535 QOR). **On-chain agent spend cap (E-28, E-29):** `AgentSpendCap` on QoreChain EVM; a real payment was refused with `cap_revoked`, then passed after the policy was set again. **Hosted MCP that charges per call (E-30).** **Zero-knowledge fee audit (E-31):** a Groth16 proof that a fee is exactly its share of private earnings, verified in Solidity (valid true, tampered false). **Sealed exit files:** the exit file encrypted to the recipient's ML-KEM key; a wrong key is refused.
 - MCP client paid tools over stdio (E-19). 77 unit tests with real ML-DSA / ML-KEM keys, 6 Solidity tests, a browser test of the judge path and a live API contract check.
 
 ## Try it yourself
@@ -66,6 +67,10 @@ NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection" np
 # 4. ask the Solidity contract to verify every batch anchor (free read)
 node scripts/evm-verify.mjs
 
+# 4b. a paid tool call to the HOSTED MCP server, and the zero-knowledge fee proof
+pnpm --filter @turnstile/buyer turnstile mcp-call https://sellers-production-9b830a21.up.railway.app/mcp pq_readiness address=qor14hk7glhlegyyhl3lszwyp82jyuvl8a7aszy49p --role buyer-a
+pnpm --filter @turnstile/zk test
+
 # 5. tests, API contract and the judge path
 pnpm test && node scripts/api-contract-check.mjs && node e2e/judge-path.mjs
 ```
@@ -74,8 +79,8 @@ Use it from an AI assistant: `claude mcp add turnstile -- pnpm --filter @turnsti
 ## Honest limits ([`LIMITS.md`](LIMITS.md), [`CURRENT-STATE`](docs/04-DELIVERY/CURRENT-STATE.md))
 - A single payment takes about 10 s (it waits for on-chain inclusion); a session call takes about 1.3 s. A single payment costs 0.12 QOR so it covers its ~0.1 QOR posting cost; a session call costs 0.002 QOR.
 - Some traffic is **automated demo traffic from our own buyers** (sessions and small withdrawals); single payments come from the playground, the CLI and tests. Our sellers, buyers and watchtower are ours; testnet only.
-- Our own watchtower did not win the drill challenge. 
-- Built but not exercised by us: the QoreX deposit page (needs the wallet owner to approve in QoreX). Not built: a facilitator fee split.
+- Our own watchtower did not win the drill challenge. Since then its decision path was cut from about 4 s to about 0.3 s (inbox entries are prefetched, measured on real data by `scripts/watch-bench.mjs`; live decisions now take about 2 s from block time). We did **not** re-run the race: a second drill costs the operator's 1,000 QOR bond and the operator holds 713 QOR. 
+- Built but not exercised by us: the QoreX deposit page (needs the wallet owner to approve in QoreX).
 
 ## Docs
 [`docs/OVERVIEW.md`](docs/OVERVIEW.md) (plain words) · [`SYSTEM-ARCHITECTURE`](docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md) · [`TRD`](docs/03-SYSTEM/TRD.md) · [`DATA-MODEL`](docs/03-SYSTEM/DATA-MODEL.md) · [`API`](docs/03-SYSTEM/API.md) · [`THREAT-MODEL`](docs/03-SYSTEM/THREAT-MODEL.md) · [`BUILD-PLAN`](docs/04-DELIVERY/BUILD-PLAN.md) · [`DECISIONS`](docs/04-DELIVERY/DECISIONS.md)

@@ -34,7 +34,7 @@ export function LandingFooter() {
       label="Turnstile · Build Before Q-Day 2026, Protocol Builders"
       meta="An x402 payment network on a QoreChain RDK rollup. Testnet only; test QOR has no value. Open source under Apache-2.0."
       columns={[
-        { title: "Product", links: [{ label: "Playground", href: "/app/playground" }, { label: "How payments work", href: "/#how" }, { label: "Sellers", href: "/app/sellers" }, { label: "Sign in", href: "/app/seller" }, { label: "Deposit with QoreX", href: "/app/deposit" }, { label: "Security", href: "/security" }] },
+        { title: "Product", links: [{ label: "Playground", href: "/app/playground" }, { label: "How payments work", href: "/#how" }, { label: "Sellers", href: "/app/sellers" }, { label: "Agent spend caps", href: "/app/caps" }, { label: "Zero-knowledge fee audit", href: "/app/zk" }, { label: "Unlock an exit file", href: "/app/exit" }, { label: "Sign in", href: "/app/seller" }, { label: "Deposit with QoreX", href: "/app/deposit" }, { label: "Security", href: "/security" }] },
         { title: "Proof", links: [{ label: "Every proof", href: "/app/proof" }, { label: "Ledger and receipts", href: "/app/ledger" }, { label: "Watchtower", href: "/app/watchtower" }, { label: "Live numbers", href: "/app/overview" }] },
         { title: "Source", links: [{ label: "GitHub repo", href: "https://github.com/Abhishek222983101/turnstile" }, { label: "Architecture", href: "https://github.com/Abhishek222983101/turnstile/blob/main/docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md" }, { label: "Build plan", href: "https://github.com/Abhishek222983101/turnstile/blob/main/docs/04-DELIVERY/BUILD-PLAN.md" }] },
       ]}

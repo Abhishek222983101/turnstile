@@ -78,3 +78,12 @@ The USENIX Security '26 paper "When HTTP 402 Meets the Blockchain" groups facili
 | TH-31 | Buyer funds | seller | refuse to answer after taking vouchers | the answer is produced before a voucher is accepted; a failed answer accepts no voucher; buyer exposure = what it funded; unused credit stays in the session account | buyer cannot yet sweep unused credit back (not built) | `sessions.ts` |
 | TH-32 | Demo budget | anyone | drain the public demo buyer | per-IP hourly cap, daily spend cap, idempotency key, capped buyer balance | a distributed attacker can spend the daily cap | `ratelimit.ts` |
 | TH-33 | User funds | a prompt-injected assistant | make the MCP server overspend | per-call and daily limits are enforced by the buyer SDK before signing; a refusal is returned as a normal tool error | limits are per process and per day, set by the user's environment | `tools.test.ts` |
+
+## Added 3 Dec 2026
+| ID | Threat | Control | Residual |
+|---|---|---|---|
+| TH-30 | An agent overspends because its own code is fooled | `AgentSpendCap`: per-call, 24 h, seller list, expiry, revoke, checked by the facilitator before settlement; owner needs a registered and proven ML-DSA-87 key | Session payer is declared by the buyer; a session can exceed a policy by at most its 0.2 QOR credit. Unreadable chain fails open (logged). |
+| TH-31 | A seller under-pays the facilitator fee | Fee owed is computed from settled payments in our database; the seller's transfer is a chain transaction; a zero-knowledge proof shows the fee equals the share of a committed list | The proof does not show the list is complete. |
+| TH-32 | A paid MCP call is replayed or changed | The quote binds tool name and arguments (request hash); one quote, one payment; a bad argument is refused before any quote | None known beyond the x402 `exact` model. |
+| TH-33 | A leaked exit file reveals who withdrew what | Sealed exit files are encrypted to the recipient's ML-KEM-1024 key, aad-bound to the withdrawal | The plain file stays available with `?plain=1` (it holds nothing secret: the data is public on chain). |
+| TH-34 | The zero-knowledge setup is malicious | Single local contribution, testnet only | A production system needs a public multi-party ceremony. |

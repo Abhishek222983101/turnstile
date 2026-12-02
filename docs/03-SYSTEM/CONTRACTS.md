@@ -190,3 +190,10 @@ Use the JSON in API.md as fixtures (`apps/web/src/fixtures/*.json`) until P5.2 l
 | seal / open | `seal(SealArgs)`, `open(OpenArgs)`, `envelopeToText`, `envelopeFromText`, `deriveSealKeys({mnemonic})`, `envelopeSize` | qoreseal |
 | quote / link sign | `signMessage`, `verifyMessageWithChain`, `signSiwq`, `verifySiwqWithChain` | qoresign 0.2.0 |
 | x402 interfaces | `SchemeNetworkClient`, `SchemeNetworkServer`, `SchemeNetworkFacilitator`, `x402Client`, `x402ResourceServer`, `x402HTTPResourceServer`, `HTTPFacilitatorClient` | `@x402/core` 2.33.0 (`/client`, `/server`, `/facilitator`, `/http`, `/types`) |
+
+## Added 3 Dec 2026 (QoreChain EVM, chain id 9800)
+| Contract | Address | Purpose |
+|---|---|---|
+| `AgentSpendCap` | `0x16c2cb5600d37195C88fde5327771652b1d02dFd` (deploy tx `0x0781630b…abdac3`) | Per-agent limits: `setPolicy(agent, perCall, daily, expiresAt, sellers[])` and `revoke(agent)` need a registered and proven ML-DSA-87 key (`pqcKeyStatus`, 0x0a02); `check(agent, seller, amount, spent24h)` is a view the facilitator calls. 9 Foundry tests. |
+| `Groth16Verifier` | `0x4E499B476A556F1086B0813f104637C469F21205` | snarkjs-generated verifier for `packages/zk/circuits/fee_audit.circom` (BN254 pairing precompile 0x08). |
+| `FeeAudit` | `0xAE05f8faDD76F827B3e80A3382a54cF31A4549A5` | `check(a,b,c,pub)` view and `record(...)` (stores commitment, fee bps and fee). Public signals `[commitment, feeBps, fee]`. |

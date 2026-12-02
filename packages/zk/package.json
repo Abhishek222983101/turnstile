@@ -1,0 +1,9 @@
+{
+  "name": "@turnstile/zk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-knowledge fee audit: a Groth16 proof that a seller's fee is exactly feeBps of what it earned, without revealing the earnings. Verified in Solidity on QoreChain.",
+  "scripts": { "build": "node scripts/build.mjs", "prove": "node scripts/prove.mjs", "test": "node --test test/" },
+  "dependencies": { "snarkjs": "0.7.5", "circomlib": "2.0.5", "circom2": "0.2.22" }
+}
