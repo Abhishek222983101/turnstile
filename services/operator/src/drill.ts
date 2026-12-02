@@ -15,11 +15,12 @@ export function makeDrill(a: { log: ops.Logger; store: Store; watchtowerUrl?: st
   const cursorName = env.DRILL_RUN ? `${DRILL_CURSOR}:${env.DRILL_RUN}` : DRILL_CURSOR;
   const tokenFile = a.tokenFile ?? "var/drill.token", doneFile = a.doneFile ?? (env.DRILL_RUN ? `var/drill.done.${env.DRILL_RUN}` : "var/drill.done");
   let ran = false;
+  a.log.info({ event: "drill_configured", guard: cursorName, run: env.DRILL_RUN ?? null });
   return {
     async armed({ honestBatches }) {
-      if (ran || existsSync(doneFile)) return false;
+      if (ran || existsSync(doneFile)) { a.log.info({ event: "drill_waiting", why: ran ? "already ran in this process" : `done file ${doneFile} exists`, guard: cursorName }); return false; }
       if (!env.DRILL_TOKEN && !existsSync(tokenFile)) { a.log.warn({ event: "drill_not_armed", why: "no one-time token" }); return false; }
-      if ((await a.store.getCursor(cursorName)) !== undefined) { ran = true; return false; } // a drill already happened: never a second
+      if ((await a.store.getCursor(cursorName)) !== undefined) { ran = true; a.log.info({ event: "drill_waiting", why: "a drill already ran under this guard", guard: cursorName }); return false; } // a drill already happened under this guard: never a second
       if (honestBatches < 3) { a.log.info({ event: "drill_waiting", why: `${honestBatches}/3 honest batches` }); return false; }
       if (a.watchtowerUrl) {
         try {
