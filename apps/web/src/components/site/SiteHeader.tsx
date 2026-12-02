@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/app/playground", label: "Playground" },
   { href: "/app/overview", label: "Live" },
   { href: "/app/proof", label: "Proof" },
+  { href: "/app/seller", label: "Sign in" },
   { href: "/security", label: "Security" },
 ];
 

@@ -7,6 +7,7 @@ import * as data from "@/lib/data";
 import { runDemo, runDemoSession, SESSION_CALLS, DEMO_RESOURCES, demoPrice, type DemoResource } from "@/lib/demo";
 import { takeDemo } from "@/lib/ratelimit";
 import { verifyOnEvm } from "@/lib/evm";
+import { issueMessage, verifySignIn, makeSession, COOKIE, SESSION_TTL_S, readSession } from "@/lib/siwq";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,6 +47,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ path?: string[]
       case "sellers": return ok(await data.listSellers());
       case "watchtower": return ok(await data.watchEvents({ rollup: url.searchParams.get("rollup") ?? undefined, kind: url.searchParams.get("kind") ?? undefined, limit: lim }));
       case "proof": return ok(data.proofList(), "public, s-maxage=60");
+      case "siwq": {
+        if (p[1] === "session") { // GET /siwq/session?token=…: sets the cookie from a token printed by the CLI, then opens the dashboard
+          const t = url.searchParams.get("token") ?? ""; if (!readSession(t)) return err(401, "bad_token", "the sign-in link is invalid or expired");
+          return new Response(null, { status: 302, headers: { location: "/app/seller", "set-cookie": `${COOKIE}=${t}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL_S}`, "cache-control": "no-store" } });
+        }
+        if (p[1] === "logout") return new Response(null, { status: 302, headers: { location: "/app/seller", "set-cookie": `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`, "cache-control": "no-store" } });
+        return err(404, "not_found", "unknown siwq route");
+      }
       default: return err(404, "not_found", "unknown route; see /api/v1/status, /rollup, /batches, /payments, /receipts, /sellers, /watchtower/events, /proof");
     }
   } catch (e) {
@@ -58,6 +67,19 @@ export async function POST(req: Request, ctx: { params: Promise<{ path?: string[
   const p = (await ctx.params).path ?? [];
   if (p[0] === "receipts" && p[1] === "verify") return verify(req);
   if (p[0] === "receipts" && p[1] === "verify-evm") return verifyEvm(req);
+  if (p[0] === "siwq" && p[1] === "nonce") {
+    const b = await req.json().catch(() => null) as { address?: string } | null; const u = new URL(req.url);
+    try { return Response.json(await issueMessage(String(b?.address ?? ""), u.host, u.protocol.replace(":", "")), { headers: { ...CORS, "cache-control": "no-store" } }); } catch (e) { return err(400, "bad_request", String((e as Error).message)); }
+  }
+  if (p[0] === "siwq" && p[1] === "verify") {
+    const b = await req.json().catch(() => null) as { address?: string; message?: string; signature?: never } | null; const u = new URL(req.url);
+    if (!b?.address || !b.message || !b.signature) return err(400, "bad_request", "send { address, message, signature }");
+    try {
+      const r = await verifySignIn({ address: b.address, message: b.message, signature: b.signature, host: u.host });
+      const token = makeSession(r.address);
+      return Response.json({ ok: true, address: r.address, possessionProven: r.possessionProven, token, dashboard: `${u.origin}/api/v1/siwq/session?token=${token}` }, { headers: { ...CORS, "cache-control": "no-store", "set-cookie": `${COOKIE}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_TTL_S}` } });
+    } catch (e) { return err(401, "siwq_failed", String((e as Error).message).slice(0, 200)); }
+  }
   if (p[0] === "demo" && p[1] === "pay") return demoPay(req);
   if (p[0] === "demo" && p[1] === "session") return demoSession(req);
   return err(404, "not_found", "unknown route");

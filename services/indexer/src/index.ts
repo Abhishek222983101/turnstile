@@ -3,7 +3,7 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { loadEnv, ops } from "@turnstile/core";
 import { db } from "@turnstile/db";
-import { cycle, type CycleResult } from "./reconcile.ts";
+import { cycle, backfillInbox, type CycleResult } from "./reconcile.ts";
 
 const env = loadEnv();
 const log = ops.makeLogger("indexer");
@@ -16,6 +16,8 @@ async function run() {
   const t0 = Date.now();
   try {
     const r = await cycle({ d, rest, restUrl: env.QORE_REST, rollupId: env.ROLLUP_ID, log: (e) => log.info(e) });
+    const bf = await backfillInbox({ d, rest, rollupId: env.ROLLUP_ID, chainId: env.QORE_CHAIN_ID, head: r.inboxHead }).catch((e) => { log.error({ event: "backfill_error", err: ops.errText(e) }); return undefined; });
+    if (bf?.inserted) log.info({ event: "inbox_backfilled", ...bf });
     last = { ...r, at: new Date().toISOString(), ms: Date.now() - t0 }; lastError = undefined;
     log.info({ event: "indexed", ...r, ms: last.ms });
   } catch (e) { lastError = ops.errText(e); log.error({ event: "index_error", err: lastError }); }

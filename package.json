@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@cosmjs/crypto": "0.39.0",
+    "@cosmjs/proto-signing": "0.39.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@qorechain/qoreseal": "0.1.0",
     "@qorechain/qoresign": "0.2.0",

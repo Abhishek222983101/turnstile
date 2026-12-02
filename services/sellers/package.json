@@ -22,7 +22,8 @@
     "drizzle-orm": "0.45.4",
     "hono": "4.13.23",
     "tsx": "4.23.15",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@turnstile/buyer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

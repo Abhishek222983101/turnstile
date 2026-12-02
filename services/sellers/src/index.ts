@@ -7,6 +7,7 @@ import { Seller, SessionManager } from "@turnstile/seller";
 import { chainVerifier } from "@turnstile/x402-qorechain";
 import { connectRoleTx } from "@turnstile/core";
 import { NeonSessionStore } from "./session-store.ts";
+import { Buyer } from "@turnstile/buyer";
 import { db, rollupsWatched, eq, and } from "@turnstile/db";
 import { createSellersApp, type SellerSetup } from "./app.ts";
 import { SellersStore, type SellerDef } from "./store.ts";
@@ -63,5 +64,15 @@ const watched = async (id: string) => {
   const [r] = await d.select({ ours: rollupsWatched.ours, active: rollupsWatched.active }).from(rollupsWatched).where(and(eq(rollupsWatched.rollupId, id), eq(rollupsWatched.active, true))).limit(1);
   return r ? true : null; // present in T-18 = replayed by a watchtower; absent = unknown (not "false": we do not claim to see everything)
 };
-const app = createSellersApp({ setups, rest, restUrl: env.QORE_REST, log, version, startedAt, minBondUqor: 1_000_000_000n, watched });
+// Agent supply chain: the rating API is itself a BUYER. It pays the oracle API from seller-rating's own rollup account (an ordinary x402 payment,
+// inside the rollup) for the chain facts it rates with, cached 15 minutes so it spends little; a spending cap stops it, and the rating falls back to reading the chain.
+let supplier: Buyer | undefined; const supplyCache = new Map<string, { at: number; v: { data: unknown; tx: string; paymentId: string; amount: string } }>();
+const buyFromOracle = async (query: string) => {
+  const hit = supplyCache.get(query); if (hit && Date.now() - hit.at < 15 * 60_000) return hit.v;
+  supplier ??= new Buyer({ role: "seller-rating", policy: { perCallMaxUqor: 200_000n, dailyMaxUqor: 1_000_000n, allowSellers: [setups.oracle.address] } });
+  const r = await supplier.fetch(`${baseUrl}/v1/oracle/${query}`);
+  const v = { data: r.data, tx: r.paid?.l1Tx ?? "", paymentId: r.paid?.paymentId ?? "", amount: r.paid?.amountUqor ?? "0" };
+  supplyCache.set(query, { at: Date.now(), v }); ev(log, "supply.bought", { query, tx: v.tx, amountUqor: v.amount }); return v;
+};
+const app = createSellersApp({ setups, rest, restUrl: env.QORE_REST, log, version, startedAt, minBondUqor: 1_000_000_000n, watched, buyFromOracle: process.env.SUPPLY_CHAIN === "off" ? undefined : buyFromOracle });
 serve({ fetch: app.fetch, port: env.PORT, serverOptions: { maxHeaderSize: 65536 } }, (i) => ev(log, "listening", { port: i.port, version }));

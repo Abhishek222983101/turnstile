@@ -47,7 +47,7 @@ export async function getStatus() {
                    (select count(*) from batches where status='final') final_batches,
                    (select count(*) from withdrawals) withdrawals, (select count(*) from withdrawals where status='executed') executed,
                    (select count(*) from sessions) sessions, (select coalesce(sum(calls),0) from sessions) session_calls, (select count(*) from redemptions) redemptions, (select count(*) from challenges) challenges,
-                   (select count(*) from inbox_posts) posts, (select coalesce(height,0) from chain_cursor where name='indexer:turnstile-1') indexer_height`),
+                   (select count(*) from inbox_posts) posts, (select coalesce(height,0) from chain_cursor where name='indexer:turnstile-1') indexer_height, (select coalesce(height,0) from chain_cursor where name='inbox:turnstile-1') inbox_head`),
   ]);
   const wt = w.detail as { synced?: boolean; headLag?: number; rollupsWatched?: number } | undefined;
   return {
@@ -61,7 +61,7 @@ export async function getStatus() {
     indexerHeight: n(c?.indexer_height),
     totals: {
       calls: n(c?.calls), volumeUqor: String(c?.volume ?? "0"), batches: n(c?.batches), anchored: n(c?.anchored), finalBatches: n(c?.final_batches),
-      withdrawals: n(c?.withdrawals), withdrawalsExecuted: n(c?.executed), sessions: n(c?.sessions), sessionCalls: n(c?.session_calls), redemptions: n(c?.redemptions), paidCalls: n(c?.calls) + n(c?.session_calls), challenges: n(c?.challenges), inboxRows: n(c?.posts),
+      withdrawals: n(c?.withdrawals), withdrawalsExecuted: n(c?.executed), sessions: n(c?.sessions), sessionCalls: n(c?.session_calls), redemptions: n(c?.redemptions), inboxHead: n(c?.inbox_head), paidCalls: n(c?.calls) + n(c?.session_calls), challenges: n(c?.challenges), inboxRows: n(c?.posts),
     },
     asOf: new Date().toISOString(),
   };

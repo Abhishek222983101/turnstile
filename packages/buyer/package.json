@@ -2,9 +2,25 @@
   "name": "@turnstile/buyer",
   "version": "0.1.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "bin": { "turnstile": "./src/cli.ts" },
-  "scripts": { "typecheck": "tsc --noEmit -p .", "turnstile": "tsx src/cli.ts" },
-  "dependencies": { "@turnstile/core": "workspace:*", "@turnstile/x402-qorechain": "workspace:*", "@x402/core": "2.33.0", "tsx": "4.23.15" },
-  "devDependencies": { "typescript": "6.0.3", "@types/node": "^22" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "turnstile": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "turnstile": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@turnstile/core": "workspace:*",
+    "@turnstile/x402-qorechain": "workspace:*",
+    "@x402/core": "2.33.0",
+    "tsx": "4.23.15",
+    "@qorechain/qoresign": "0.2.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "^22"
+  }
 }
