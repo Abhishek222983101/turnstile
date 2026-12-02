@@ -1,0 +1,13 @@
+{
+  "name": "@turnstile/db",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate"
+  },
+  "dependencies": { "drizzle-orm": "0.45.4", "@neondatabase/serverless": "1.2.2" },
+  "devDependencies": { "drizzle-kit": "0.31.11", "typescript": "6.0.3", "@types/node": "^22", "dotenv": "^17" }
+}

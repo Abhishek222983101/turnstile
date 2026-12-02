@@ -13,12 +13,12 @@ The FAQ says each must be "shown with real diana transactions" (PR-07).
 
 | PR | Requirement | How Turnstile meets it | Feature | Proof (E-xx) | Status |
 |---|---|---|---|---|---|
-| PR-01 | ML-DSA-signed batches | Own RDK `qledger-v1` rollup `turnstile-1`; every `submitBatch` with `anchor: "require"` (ML-DSA-87) | F-01 | E-01 `createRollup` tx · E-02 batch list (count, % anchored) · E-03 one anchor tx | ⬜ |
-| PR-02 | Withdrawal | Sellers withdraw earnings with Merkle proofs after 3,600 s; a replay is refused | F-07 | E-10 withdrawal txs (≥10, ≥3 accounts) · E-11 refused replay | ⬜ |
-| PR-03 | Verified settlement receipt | `buildSettlementReceipt` per withdrawn batch; `verifySettlementReceipt` (6 checks) in CLI + browser (+ Solidity, F-18); tamper → NOT VALID | F-08, F-18 | E-12 receipt files in `receipts/` · E-13 `/app/verify` screenshot VALID + NOT VALID | ⬜ |
-| PR-04 | Watchtower | Separate key, pre-synced, replays every batch, builds the fraud proof locally, sends `challengeBatch`; `/health` + log | F-09, F-21 | E-20 watchtower log · E-21 drill: bad batch tx + challenge tx + detection time | ⬜ |
-| PR-05 | ML-KEM data protection | Every paid answer sealed with QoreSeal ML-KEM-1024 to the buyer's registry key; sealed usage records posted to the inbox | F-05, F-12 | E-30 `MsgRegisterKEMKey` txs · E-31 inbox post carrying an envelope · E-32 wrong-key open test | ⬜ |
-| PR-06 | Threat model | `THREAT_MODEL.md` with TH-xx (mitigation, test/tx, residual risk), Q-Day walk-through, USENIX attack classes | — | E-40 file + linked tests | ⬜ |
+| PR-01 | ML-DSA-signed batches | Own RDK `qledger-v1` rollup `turnstile-1`; every `submitBatch` with `anchor: "require"` (ML-DSA-87) | F-01 | E-01 `createRollup` tx · E-24 batch list (count, % anchored) · E-06 one anchor tx | ⬜ |
+| PR-02 | Withdrawal | Sellers withdraw earnings with Merkle proofs after 3,600 s; a replay is refused | F-07 | E-11 withdrawal txs (≥10, ≥3 accounts) · E-12 refused replay | ⬜ |
+| PR-03 | Verified settlement receipt | `buildSettlementReceipt` per withdrawn batch; `verifySettlementReceipt` (6 checks) in CLI + browser (+ Solidity, F-18); tamper → NOT VALID | F-08, F-18 | E-13 receipt files in `receipts/` · E-25 `/app/verify` screenshot VALID + NOT VALID | ⬜ |
+| PR-04 | Watchtower | Separate key, pre-synced, replays every batch, builds the fraud proof locally, sends `challengeBatch`; `/health` + log | F-09, F-21 | E-26 watchtower log · E-14/E-15/E-16 drill: bad batch tx + challenge tx + detection time | ⬜ |
+| PR-05 | ML-KEM data protection | Every paid answer sealed with QoreSeal ML-KEM-1024 to the buyer's registry key; sealed usage records posted to the inbox | F-05, F-12 | E-03 `MsgRegisterKEMKey` txs · E-10 inbox post carrying an envelope · E-27 wrong-key open test | ⬜ |
+| PR-06 | Threat model | `THREAT_MODEL.md` with TH-xx (mitigation, test/tx, residual risk), Q-Day walk-through, USENIX attack classes | — | E-28 file + linked tests | ⬜ |
 
 ## B. Hard submission checks (fail one and we are out)
 | PR | Check | Where | Owner | Status |

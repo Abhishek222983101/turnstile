@@ -10,13 +10,13 @@ last_updated: 2026-12-02
 | ID | Claim | Evidence (E-xx / test) | Status |
 |---|---|---|---|
 | C-01 | Turnstile runs its own RDK rollup `turnstile-1` on QoreChain testnet | E-01 createRollup tx | ⬜ |
-| C-02 | Every batch is anchored with an ML-DSA-87 signature | E-02 batches vs anchors counts (must be equal) | ⬜ |
-| C-03 | Buyers pay per call with ML-DSA-44-signed rollup transfers over the x402 v2 wire format | E-04 inbox post + `packages/x402-qorechain` tests | ⬜ |
+| C-02 | Every batch is anchored with an ML-DSA-87 signature | E-24 batches vs anchors counts (must be equal) | ⬜ |
+| C-03 | Buyers pay per call with ML-DSA-44-signed rollup transfers over the x402 v2 wire format | E-09 inbox post + `packages/x402-qorechain` tests | ⬜ |
 | C-04 | Quotes are signed by the seller's ML-DSA-87 key (QoreSign) and checked against the chain | test + quote sample | ⬜ |
-| C-05 | Answers are sealed with ML-KEM-1024 to the buyer's on-chain registry key and only that key opens them | E-30/E-31 + wrong-key test E-32 | ⬜ |
-| C-06 | Sellers withdrew earnings with Merkle proofs; a replay was refused | E-10, E-11 | ⬜ |
-| C-07 | Each withdrawn batch has a settlement receipt that verifies in CLI and browser; one changed byte fails | E-12, E-13 | ⬜ |
-| C-08 | An independent watchtower (own key) replays every batch; in our drill it detected the bad batch at block X, Y s after posting | E-20, E-21 | ⬜ |
+| C-05 | Answers are sealed with ML-KEM-1024 to the buyer's on-chain registry key and only that key opens them | E-03/E-10 + wrong-key test E-27 | ⬜ |
+| C-06 | Sellers withdrew earnings with Merkle proofs; a replay was refused | E-11, E-12 | ⬜ |
+| C-07 | Each withdrawn batch has a settlement receipt that verifies in CLI and browser; one changed byte fails | E-13, E-25 | ⬜ |
+| C-08 | An independent watchtower (own key) replays every batch; in our drill it detected the bad batch at block X, Y s after posting | E-26, E-14/E-15/E-16 | ⬜ |
 | C-09 | Voucher sessions settle N calls in one inbox post | M-6 from `T-07` | ⬜ |
 | C-10 | Paid MCP tools work with a real MCP client | AC-12 recording | ⬜ |
 | C-11 | Receipt anchors verify in Solidity via `pqcVerify` | F-18 tx | ⬜ P2 |

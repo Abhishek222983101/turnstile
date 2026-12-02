@@ -5,12 +5,27 @@
   "packageManager": "pnpm@10.28.2",
   "engines": { "node": ">=22" },
   "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run --reporter=dot",
+    "build": "pnpm -r --if-present build",
+    "db:generate": "pnpm --filter @turnstile/db generate",
+    "db:migrate": "pnpm --filter @turnstile/db migrate",
     "keys:new": "node scripts/keys-new.mjs",
-    "fund:check": "node scripts/fund-check.mjs"
+    "fund:check": "node scripts/fund-check.mjs",
+    "rollup:status": "node scripts/rollup-status.mjs"
   },
   "dependencies": {
-    "@qorechain/rdk": "0.9.0",
+    "@cosmjs/crypto": "0.39.0",
     "@qorechain/qoreseal": "0.1.0",
-    "@cosmjs/crypto": "0.39.0"
+    "@qorechain/qoresign": "0.2.0",
+    "@qorechain/rdk": "0.9.0",
+    "@x402/core": "2.33.0",
+    "@x402/mcp": "2.33.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "tsx": "4.23.15"
   }
 }
