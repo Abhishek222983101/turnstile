@@ -21,9 +21,13 @@ check("ledger page shows the batch table", (await text()).includes("Challenge wi
 await page.goto(base + "/app/ledger#verify", { waitUntil: "networkidle2" });
 await click("Verify on chain"); await page.waitForFunction(() => document.body.innerText.includes("VALID"), { timeout: 60000 });
 check("receipt verifies VALID", (await text()).includes("VALID") && !(await text()).includes("NOT VALID"));
+await click("Verify in Solidity"); await page.waitForFunction(() => document.querySelector('[data-testid="evm-result"]')?.innerText.includes("VALID in Solidity"), { timeout: 60000 });
+check("Solidity contract verifies the receipt (VALID in Solidity)", (await text()).includes("VALID in Solidity") && !(await text()).includes("NOT VALID in Solidity"));
 await page.evaluate(() => document.querySelector('input[type="checkbox"]').click());
 await click("Verify on chain"); await page.waitForFunction(() => document.body.innerText.includes("NOT VALID"), { timeout: 60000 });
 check("tampered receipt is NOT VALID and a check is marked failed", (await text()).includes("NOT VALID") && (await text()).includes("✗"));
+await click("Verify in Solidity"); await page.waitForFunction(() => document.querySelector('[data-testid="evm-result"]')?.innerText.includes("NOT VALID in Solidity"), { timeout: 60000 });
+check("tampered receipt is NOT VALID in Solidity too", true);
 const total = (Date.now() - t0) / 1000; log(`total ${total.toFixed(1)} s (budget 60 s)`); check("judge path within 60 s", total <= 60);
 await page.screenshot({ path: "docs/screens/p6/judge-path-final.png", fullPage: false });
 await browser.close(); process.exit(ok ? 0 : 1);

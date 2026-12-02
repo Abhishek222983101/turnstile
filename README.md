@@ -7,6 +7,7 @@ A seller puts a price on any API route. An AI agent pays per call with an **ML-D
 | | |
 |---|---|
 | **Live site** | https://turnstile-seven.vercel.app |
+| **Project cover** | [`apps/web/public/cover.png`](apps/web/public/cover.png) |
 | **Judge path (60 s, no wallet)** | [Playground](https://turnstile-seven.vercel.app/app/playground) → [Ledger](https://turnstile-seven.vercel.app/app/ledger) → [Verify and tamper a receipt](https://turnstile-seven.vercel.app/app/ledger#verify) |
 | **Live system and numbers** | https://turnstile-seven.vercel.app/app/overview |
 | **Every feature with its transaction** | https://turnstile-seven.vercel.app/app/proof (machine-readable: `/api/v1/proof`) |
@@ -34,15 +35,17 @@ flowchart LR
 | Watchtower: independent replay and challenge | `services/watchtower` | [health](https://watchtower-production-0e253ec0.up.railway.app/health) |
 | Indexer: chain → Neon | `services/indexer` | [health](https://indexer-production-912ec5f4.up.railway.app/health) |
 | MCP server (stdio) with paid tools | `packages/mcp` | — |
+| **Solidity verifier** on QoreChain EVM: rebuilds each anchor and calls the `pqcVerify` precompile | `contracts/src/TurnstileReceipts.sol` | `0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0` · button on [the ledger page](https://turnstile-seven.vercel.app/app/ledger#verify) |
+| Automated demo traffic from our own buyers (disclosed in [`LIMITS.md`](LIMITS.md)) | `services/traffic` | numbers on [/app/overview](https://turnstile-seven.vercel.app/app/overview) |
 | Website + read API (`/api/v1`) | `apps/web` | https://turnstile-seven.vercel.app |
 
-## Proof, in numbers (all on testnet, links in [`docs/evidence/`](docs/evidence/chain-log.md))
-- Rollup created `10E614CF…`, bonded, batches anchored with ML-DSA-87 signatures of 4,627 bytes.
-- 45+ real paid calls: the first `69D7211E…`; **20 of 20 live calls**; sealed usage record `A766146D…` on chain.
-- **A session settles 50 calls in one post** (E-18: 50 calls at p50 1.3 s, funding `73B661F2…`, redemption `7C59A7BA…`).
+## Proof, in numbers (all on testnet; re-checked on chain by [`PROOF.md`](PROOF.md), live at [/app/proof](https://turnstile-seven.vercel.app/app/proof))
+- Rollup `turnstile-1` created `10E614CF…`; every batch anchored with an ML-DSA-87 signature (4,627 bytes). The live site shows the current counts of paid calls, batches and withdrawals.
+- First paid call `69D7211E…`; sealed usage record on chain `A766146D…`; **a session settles 50 calls in one post** (funding `73B661F2…`, redemption `7C59A7BA…`, about 1.3 s per call); unused credit swept back `E5C0594D…`.
+- **Solidity verifier:** the contract on QoreChain's EVM verified **15 of 15** batch anchors with `pqcVerify` and recorded 14 on chain (list in `PROOF.md`); the site's "Verify in Solidity" button returns VALID, and NOT VALID after one changed character.
 - First withdrawal with a Merkle proof `3F164F4E…`; replaying it was refused by the chain `39F58707…`.
-- Fraud drill: a deliberately wrong batch was detected in 1.8 s and rejected; **an outside watcher's challenge landed one block before ours** (`32340585…` vs `C3AA7796…`). We report it as it happened: [`docs/evidence/drill.md`](docs/evidence/drill.md).
-- MCP client paid tools over stdio (E-19). 77 unit tests with real ML-DSA / ML-KEM keys; an end-to-end browser test of the judge path runs in 26 s ([`e2e/judge-path.mjs`](e2e/judge-path.mjs)).
+- Fraud drill: a deliberately wrong batch was detected in 1.8 s and rejected; **an outside watcher's challenge landed one block before ours** (`32340585…` vs `C3AA7796…`): [`docs/evidence/drill.md`](docs/evidence/drill.md).
+- MCP client paid tools over stdio (E-19). 77 unit tests with real ML-DSA / ML-KEM keys, 6 Solidity tests, a browser test of the judge path and a live API contract check.
 
 ## Try it yourself
 ```bash
@@ -55,16 +58,19 @@ pnpm install && pnpm --filter @turnstile/buyer turnstile pay https://sellers-pro
 # 3. replay the whole rollup yourself and compare every batch root with the chain
 NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection" npx tsx scripts/replay-check.mjs
 
-# 4. tests, API contract and the judge path
+# 4. ask the Solidity contract to verify every batch anchor (free read)
+node scripts/evm-verify.mjs
+
+# 5. tests, API contract and the judge path
 pnpm test && node scripts/api-contract-check.mjs && node e2e/judge-path.mjs
 ```
 Use it from an AI assistant: `claude mcp add turnstile -- pnpm --filter @turnstile/mcp start` (tools: `rollup_risk_rating`, `pq_readiness`, `chain_oracle`, `turnstile_status`).
 
-## Honest limits ([`docs/04-DELIVERY/CURRENT-STATE.md`](docs/04-DELIVERY/CURRENT-STATE.md))
-- A single `exact` payment takes about 11 to 15 s today (serial posts, ~4 s inclusion each); sessions fix this (about 1.3 s per call).
-- A single `exact` payment costs the facilitator about 0.1 QOR, more than the 0.05 QOR price; sessions are the economic answer.
-- Our own watchtower did not win the drill challenge. Testnet only; the demo sellers and buyers are ours.
-- Not built yet: Solidity receipt verifier, QoreX deposit, sign-in with QoreChain, IBC cash-out.
+## Honest limits ([`LIMITS.md`](LIMITS.md), [`CURRENT-STATE`](docs/04-DELIVERY/CURRENT-STATE.md))
+- A single payment takes about 10 s (it waits for on-chain inclusion); a session call takes about 1.3 s. A single payment costs 0.12 QOR so it covers its ~0.1 QOR posting cost; a session call costs 0.002 QOR.
+- Some traffic is **automated demo traffic from our own buyers** (sessions and small withdrawals); single payments come from the playground, the CLI and tests. Our sellers, buyers and watchtower are ours; testnet only.
+- Our own watchtower did not win the drill challenge. 
+- Not built: IBC cash-out, QoreX wallet deposit, sign-in with QoreChain, QoreScan inventory (needs a binary download we have not approved).
 
 ## Docs
 [`docs/OVERVIEW.md`](docs/OVERVIEW.md) (plain words) · [`SYSTEM-ARCHITECTURE`](docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md) · [`TRD`](docs/03-SYSTEM/TRD.md) · [`DATA-MODEL`](docs/03-SYSTEM/DATA-MODEL.md) · [`API`](docs/03-SYSTEM/API.md) · [`THREAT-MODEL`](docs/03-SYSTEM/THREAT-MODEL.md) · [`BUILD-PLAN`](docs/04-DELIVERY/BUILD-PLAN.md) · [`DECISIONS`](docs/04-DELIVERY/DECISIONS.md)

@@ -1,7 +1,7 @@
 {
   "project_name": "Turnstile",
   "onboarded": true,
-  "stage": "P0\u2013P6 done and live; next P7 (extra badges) and P8 (submission) need the owner's go",
+  "stage": "P0\u2013P8 code and docs done; owner: record video, update project page, decide on QoreScan binary and GitHub secrets",
   "current_focus": "P7 Solidity verifier, QoreX deposit, SIWQ, IBC; P8 PROOF.md, LIMITS, video, project page",
   "next_question": "owner: approve P7/P8; record the video; update the project page (demo URL, addresses limit of 5)",
   "open_questions": 16,

@@ -191,7 +191,7 @@ Read `DESIGN-SYSTEM.md §0–§1` first. NiryatIQ shell copied; 21st.dev compone
 ### P7 — Extra verified badges (★★★, 21:00–22:15, cut-able in this order last → first)
 | Sub | Feature | Acceptance / evidence |
 |---|---|---|
-| P7.1 | Solidity `ReceiptVerifier` (pqcVerify + pqcKeyStatus) | `forge test` green; deployed; `eth_call` verifies a real receipt — E-20 |
+| P7.1 ✅ | Solidity `ReceiptVerifier` (pqcVerify + pqcKeyStatus) — deployed `0x970B29eB…B2e0`, 15/15 anchors verified, 14 recorded | `forge test` green; deployed; `eth_call` verifies a real receipt — E-20 |
 | P7.2 | QoreX browser deposit (`wallet-adapter`, `MsgDepositToRollup`) | deposit tx from a listed address — E-21 |
 | P7.3 | SIWQ seller login | session issued from a QoreX signature — E-22 |
 | P7.4 | IBC cash-out to Osmosis | IBC transfer tx — E-23 |
@@ -230,8 +230,8 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | A16 | MCP client pays a tool | **Passed** 19:40 (stdio MCP client, session payments) | E-19 |
 | A17 | Judge path ≤ 60 s in a private window, no wallet | **Passed** 20:00 (26 s in a real browser, live site) | E-25, e2e/judge-path.mjs |
 | A18 | ≥ 300 paid calls, ≥ 30 anchored batches, ≥ 10 withdrawals from ≥ 3 non-operator accounts | Not run | PROOF.md |
-| A19 | Solidity verify on a real receipt | Not run | E-20 |
-| A20 | PROOF.md regenerated, every link opens | Not run | |
+| A19 | Solidity verify on a real receipt | **Passed** 20:40 (15/15 anchors; valid true, tampered false, from the site) | E-20a, E-20b |
+| A20 | PROOF.md regenerated, every link opens | **Passed** (19 rows found on chain; `scripts/proof-gen.mjs`) | PROOF.md |
 
 ## 5. Targets for the submission (shown live on `/app/overview`)
 ≥ 300 paid calls (mostly session vouchers; `exact` costs ≈0.04 QOR per post, facilitator budget 60 QOR + faucet) · ≥ 30 anchored batches (100% anchored) · ≥ 10 withdrawals from ≥ 3 non-operator accounts · 1 challenge won by our watchtower · ≥ 2 sellers paid by ≥ 2 buyers · 1 seller paying another seller inside the rollup (rating → oracle).

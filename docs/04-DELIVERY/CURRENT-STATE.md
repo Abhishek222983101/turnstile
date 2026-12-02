@@ -45,3 +45,15 @@ last_updated: 2026-12-02
 | Judge path | passes in a real browser in 26 s against the live site | e2e/judge-path.mjs, docs/screens/p6/judge-path-final.png |
 | Not built | Solidity verifier, QoreX deposit, SIWQ, IBC (P7); PROOF.md generator, LIMITS.md, cover, video, project page (P8); a session sweep of unused credit | — |
 | Weak | exact payment latency 11–15 s; exact price 0.05 QOR is below facilitator cost (~0.1 QOR) | docs/evidence/laneA.md |
+
+
+## Update 2 Dec 2026, 21:30 IST: P7.1 and P8 (code, docs) done
+| Part | Real or not | Evidence |
+|---|---|---|
+| Solidity `TurnstileReceipts` on QoreChain EVM | real: 6 forge tests; deployed; 15/15 anchors verified by `pqcVerify`; 14 recorded; site button valid/tampered | PROOF.md, docs/evidence/evm-verify.json |
+| Single-payment price | now 0.12 QOR (covers ~0.1 QOR posting cost); session call 0.002 QOR | `/v1/catalogue`, LIMITS.md |
+| Session sweep | real: unused credit returned (E-21) | tx E5C0594D… |
+| Cached quote-key verifier | real, small gain; single payment still about 10 s (chain inclusion) | — |
+| Automated demo traffic | real activity, disclosed; runs locally from the owner's machine (not in GitHub/Railway) until 23:30 IST | LIMITS.md, /app/overview |
+| PROOF.md, LIMITS.md, SECURITY.md, AI_USAGE.md, THREAT_MODEL.md, cover, og, video script, project-page copy | done | repo root, docs/06-HANDOFF |
+| **Not built / needs the owner** | IBC cash-out; QoreX deposit and SIWQ (need a wallet); QoreScan CBOM (binary download not approved); video recording and the project page (owner) | LIMITS.md |
