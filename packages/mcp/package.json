@@ -1,0 +1,10 @@
+{
+  "name": "@turnstile/mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/tools.ts" },
+  "bin": { "turnstile-mcp": "./src/server.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p .", "start": "tsx src/server.ts" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.2", "@turnstile/buyer": "workspace:*", "@turnstile/core": "workspace:*", "@turnstile/x402-qorechain": "workspace:*", "@x402/mcp": "2.33.0", "tsx": "4.23.15", "zod": "4.6.7" },
+  "devDependencies": { "typescript": "6.0.3", "@types/node": "^22" }
+}

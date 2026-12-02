@@ -1,0 +1,31 @@
+{
+  "summary": {
+    "base": "https://sellers-production-9b830a21.up.railway.app",
+    "slug": "oracle",
+    "role": "buyer-b",
+    "calls": 50,
+    "sessionId": "6f6a5727-97ba-4577-8303-351f9c308320",
+    "sessionAccount": "f07febe667b085d4558032031e5dd4d9c3b7a7fb91a36ca0c7c8c8c9f182fcc8",
+    "priceUqor": "2000",
+    "fundTx": "73B661F296428432856815949226AC944DEE1DEBC63D59425466056E84FBCCB5",
+    "openMs": 11028,
+    "callP50ms": 1299,
+    "callP95ms": 1494,
+    "redeemedUqor": "100000",
+    "at": "2026-12-02T14:03:38.447Z"
+  },
+  "steps": [
+    {
+      "k": "funded",
+      "tx": "73B661F296428432856815949226AC944DEE1DEBC63D59425466056E84FBCCB5",
+      "ms": 5258,
+      "amountUqor": "200000"
+    },
+    {
+      "k": "opened",
+      "sessionId": "6f6a5727-97ba-4577-8303-351f9c308320",
+      "creditLimitUqor": "200000",
+      "priceUqor": "2000"
+    }
+  ]
+}

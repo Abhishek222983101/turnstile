@@ -11,6 +11,9 @@ importers:
       '@cosmjs/crypto':
         specifier: 0.39.0
         version: 0.39.0
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
       '@qorechain/qoreseal':
         specifier: 0.1.0
         version: 0.1.0
@@ -208,6 +211,37 @@ importers:
       drizzle-kit:
         specifier: 0.31.11
         version: 0.31.11
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  packages/mcp:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.2
+        version: 1.32.2(zod@4.6.7)
+      '@turnstile/buyer':
+        specifier: workspace:*
+        version: link:../buyer
+      '@turnstile/core':
+        specifier: workspace:*
+        version: link:../core
+      '@turnstile/x402-qorechain':
+        specifier: workspace:*
+        version: link:../x402-qorechain
+      '@x402/mcp':
+        specifier: 2.33.0
+        version: 2.33.0
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
       typescript:
         specifier: 6.0.3
         version: 6.0.3
