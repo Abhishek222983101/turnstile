@@ -22,15 +22,16 @@ Honest by construction. Each line says what is true today, with where to see it.
 - **QoreChain transactions are hybrid** (secp256k1 + ML-DSA-87) by a chain rule; payments, quotes, anchors and sealed answers use ML-DSA and ML-KEM only.
 - The quote's signer key is cached for 5 minutes in the buyer (the key itself always comes from the chain registry, never from a message).
 
+## Built but not exercised by us
+- **QoreX deposit page (`/app/deposit`)**: it builds the `MsgDepositToRollup` message and hands it to the QoreX extension (wallet-adapter `qorexSignAndBroadcast`). We detect the extension and build the message, but a deposit needs the wallet owner's approval inside QoreX, so we have not completed one ourselves. The same message type is proven on chain by our own deposits (E-04).
+
 ## Not built
-- **IBC cash-out** to another chain: the QoreChain docs describe IBC as designed; we did not run a channel.
-- **QoreX wallet deposit and sign-in with QoreChain (SIWQ)** in the browser: they need a wallet extension; not built.
-- **QoreScan crypto inventory (CBOM)**: the tool downloads a release binary on first run; not run without the owner's approval.
-- **Agent supply chain** (the rating API buying its inputs from the oracle API inside the rollup): the hook exists in the code (`buyFromOracle`) but is not wired in the deployed sellers, so no seller pays another today.
-- **Facilitator fee split** (a separate fee for the facilitator inside the quote): not implemented.
+- **QoreScan crypto inventory (CBOM)**: the tool downloads and runs a release binary on first use; not run without the owner's approval.
+- **Facilitator fee split** (a separate fee for the facilitator inside the quote): not implemented. A single payment's price (0.12 QOR) is set to cover the posting cost instead.
 - **Hosted x402-MCP charging server**: our MCP server (stdio) pays for tools from the user's own account; it does not charge MCP callers.
-- **Indexing every inbox post:** the indexer tracks batches, payments, withdrawals, challenges and posts our services made; earlier deposits and test posts are not row-per-post.
+- **IBC to Osmosis in production use**: one real exit was sent and arrived (E-22); there is no UI for it and no automation.
 
 ## Infrastructure
 - Railway services run in US East (the Singapore region failed to deploy), the database is in Singapore; Railway is on a free credit; Vercel hosts the site.
 - Nothing here is audited. Testnet only.
+- The agent supply chain (rating buys from oracle) caches 15 minutes and stops at a daily cap, then the rating reads the chain directly.

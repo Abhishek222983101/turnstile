@@ -36,6 +36,9 @@ flowchart LR
 | Indexer: chain → Neon | `services/indexer` | [health](https://indexer-production-912ec5f4.up.railway.app/health) |
 | MCP server (stdio) with paid tools | `packages/mcp` | — |
 | **Solidity verifier** on QoreChain EVM: rebuilds each anchor and calls the `pqcVerify` precompile | `contracts/src/TurnstileReceipts.sol` | `0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0` · button on [the ledger page](https://turnstile-seven.vercel.app/app/ledger#verify) |
+| **Sign In With QoreChain** for sellers and buyers + seller dashboard (SIWQ v1, key checked against the chain) | `apps/web/src/lib/siwq.ts`, `/app/seller` | [sign in](https://turnstile-seven.vercel.app/app/seller) · CLI: `turnstile login --role seller-rating` |
+| **IBC exit** to Osmosis testnet (QoreChain channel-1 ↔ channel-11870) | `scripts/ibc-exit.mjs` | E-22: arrived on `osmo-test-5` |
+| **QoreX deposit** (message built here, signed in your wallet) | `/app/deposit` | [page](https://turnstile-seven.vercel.app/app/deposit) |
 | Automated demo traffic from our own buyers (disclosed in [`LIMITS.md`](LIMITS.md)) | `services/traffic` | numbers on [/app/overview](https://turnstile-seven.vercel.app/app/overview) |
 | Website + read API (`/api/v1`) | `apps/web` | https://turnstile-seven.vercel.app |
 
@@ -45,6 +48,7 @@ flowchart LR
 - **Solidity verifier:** the contract on QoreChain's EVM verified **15 of 15** batch anchors with `pqcVerify` and recorded 14 on chain (list in `PROOF.md`); the site's "Verify in Solidity" button returns VALID, and NOT VALID after one changed character.
 - First withdrawal with a Merkle proof `3F164F4E…`; replaying it was refused by the chain `39F58707…`.
 - Fraud drill: a deliberately wrong batch was detected in 1.8 s and rejected; **an outside watcher's challenge landed one block before ours** (`32340585…` vs `C3AA7796…`): [`docs/evidence/drill.md`](docs/evidence/drill.md).
+- **IBC exit:** 0.01 QOR left the rollup, crossed to Osmosis testnet over IBC and arrived (E-22). **Agent supply chain:** the rating API paid the oracle API inside the rollup (E-23). **Sign-in:** 7 live checks incl. replay, tamper and wrong-account refusals (E-24). **Exit file:** verifies on 8 checks from the file and the chain alone (E-25).
 - MCP client paid tools over stdio (E-19). 77 unit tests with real ML-DSA / ML-KEM keys, 6 Solidity tests, a browser test of the judge path and a live API contract check.
 
 ## Try it yourself
@@ -70,7 +74,7 @@ Use it from an AI assistant: `claude mcp add turnstile -- pnpm --filter @turnsti
 - A single payment takes about 10 s (it waits for on-chain inclusion); a session call takes about 1.3 s. A single payment costs 0.12 QOR so it covers its ~0.1 QOR posting cost; a session call costs 0.002 QOR.
 - Some traffic is **automated demo traffic from our own buyers** (sessions and small withdrawals); single payments come from the playground, the CLI and tests. Our sellers, buyers and watchtower are ours; testnet only.
 - Our own watchtower did not win the drill challenge. 
-- Not built: IBC cash-out, QoreX wallet deposit, sign-in with QoreChain, QoreScan inventory (needs a binary download we have not approved).
+- Built but not exercised by us: the QoreX deposit page (needs the wallet owner to approve in QoreX). Not built: the QoreScan inventory (needs a binary download we have not approved), a facilitator fee split.
 
 ## Docs
 [`docs/OVERVIEW.md`](docs/OVERVIEW.md) (plain words) · [`SYSTEM-ARCHITECTURE`](docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md) · [`TRD`](docs/03-SYSTEM/TRD.md) · [`DATA-MODEL`](docs/03-SYSTEM/DATA-MODEL.md) · [`API`](docs/03-SYSTEM/API.md) · [`THREAT-MODEL`](docs/03-SYSTEM/THREAT-MODEL.md) · [`BUILD-PLAN`](docs/04-DELIVERY/BUILD-PLAN.md) · [`DECISIONS`](docs/04-DELIVERY/DECISIONS.md)
