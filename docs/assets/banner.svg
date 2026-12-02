@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="Turnstile: pay per call APIs for AI agents, settled by a post quantum rollup on QoreChain">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e4"/><stop offset="0.55" stop-color="#fbfaf6"/><stop offset="1" stop-color="#e8eeff"/></linearGradient>
+    <style>
+      .t{font-family:Georgia,'Times New Roman',serif;fill:#0b0b0f}
+      .s{font-family:'Helvetica Neue',Arial,sans-serif;fill:#2a2b31}
+      .m{font-family:'SFMono-Regular',Menlo,Consolas,monospace}
+      @keyframes drop{0%{transform:translate(0,-40px);opacity:0}15%{opacity:1}55%{transform:translate(0,40px);opacity:1}70%{transform:translate(0,56px);opacity:0}100%{opacity:0}}
+      @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+      .coin{animation:drop 3.6s ease-in-out infinite}
+      .dot1{animation:pulse 3.6s infinite}.dot2{animation:pulse 3.6s .4s infinite}.dot3{animation:pulse 3.6s .8s infinite}
+    </style>
+  </defs>
+  <rect width="1280" height="380" fill="url(#bg)"/>
+  <circle cx="1030" cy="190" r="170" fill="#e8eeff"/>
+  <circle cx="1030" cy="190" r="150" fill="none" stroke="#0b0b0f" stroke-opacity=".25" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <g>
+    <g>
+      <line x1="1030" y1="190" x2="1030" y2="72" stroke="#0b0b0f" stroke-width="22" stroke-linecap="round"/><line x1="1030" y1="166" x2="1030" y2="122" stroke="#1d3cff" stroke-width="22"/><circle cx="1030" cy="72" r="16" fill="#fbfaf6" stroke="#0b0b0f" stroke-width="7"/>
+      <g transform="rotate(120 1030 190)"><line x1="1030" y1="190" x2="1030" y2="72" stroke="#0b0b0f" stroke-width="22" stroke-linecap="round"/><line x1="1030" y1="166" x2="1030" y2="122" stroke="#1d3cff" stroke-width="22"/><circle cx="1030" cy="72" r="16" fill="#fbfaf6" stroke="#0b0b0f" stroke-width="7"/></g>
+      <g transform="rotate(240 1030 190)"><line x1="1030" y1="190" x2="1030" y2="72" stroke="#0b0b0f" stroke-width="22" stroke-linecap="round"/><line x1="1030" y1="166" x2="1030" y2="122" stroke="#1d3cff" stroke-width="22"/><circle cx="1030" cy="72" r="16" fill="#fbfaf6" stroke="#0b0b0f" stroke-width="7"/></g>
+    </g>
+    <animateTransform attributeName="transform" type="rotate" from="0 1030 190" to="360 1030 190" dur="14s" repeatCount="indefinite"/>
+  </g>
+  <circle cx="1030" cy="190" r="36" fill="#0b0b0f"/><circle cx="1030" cy="190" r="14" fill="#fbfaf6"/><circle cx="1030" cy="190" r="5" fill="#1d3cff"/>
+  <g class="coin"><circle cx="1170" cy="120" r="30" fill="#f6b73c"/><circle cx="1170" cy="120" r="25" fill="none" stroke="#c98a14" stroke-width="2.5"/><text x="1170" y="126" text-anchor="middle" class="m" font-weight="700" font-size="17" fill="#0b0b0f">0.12</text></g>
+  <text x="70" y="150" class="t" font-size="132" letter-spacing="-3">Turnstile</text>
+  <text x="76" y="212" class="s" font-size="30" font-weight="600">Pay per call APIs for AI agents.</text>
+  <text x="76" y="252" class="s" font-size="30" font-weight="600">Settled by a post quantum rollup on QoreChain.</text>
+  <g class="m" font-size="19" fill="#2a2b31">
+    <circle class="dot1" cx="84" cy="312" r="7" fill="#0f7b4b"/><text x="102" y="319">ML-DSA-44 signed</text>
+    <circle class="dot2" cx="316" cy="312" r="7" fill="#1d3cff"/><text x="334" y="319">ML-KEM-1024 sealed</text>
+    <circle class="dot3" cx="582" cy="312" r="7" fill="#f6b73c"/><text x="600" y="319">ML-DSA-87 anchored</text>
+  </g>
+</svg>
