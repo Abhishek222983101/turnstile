@@ -122,13 +122,13 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 - Acceptance: `pnpm typecheck && pnpm vitest run` green; CI green on GitHub; `psql $DATABASE_URL -c '\dt'` lists 19 tables; every Railway service `/health` → 200.
 - Evidence: E-07 repo URL + first CI run, E-08 Railway health URLs.
 
-**P0.3 Core replay** · depends on P0.1 data
+**P0.3 Core replay ✅ 17:47** · depends on P0.1 data
 - Goal: `packages/core/ledger-replay.ts` reproduces the chain's state root for every batch so far.
 - Acceptance: unit test replays turnstile-1 inbox 0..n and matches every submitted state root; tamper test (flip one byte of a post) → mismatch.
 
 ### P1 — x402 `exact` end to end (★★★★★, 17:30–19:30)
 
-**P1.1 Spikes 🧪** (15 min, before any binding code)
+**P1.1 Spikes ✅ 17:55** (15 min, before any binding code)
 - ✅ `@x402/core` accepts network `cosmos:qorechain-diana` [OBSERVED, TRD §10.1]. Still check: registering our scheme classes with `x402Client` / `x402ResourceServer` / facilitator for `cosmos:*` works end to end (10-line script).
 - Seal size: usage record (2 recipients) ≤ 6 KiB post.
 - Facilitator post → inclusion latency (10 samples).
@@ -136,35 +136,35 @@ Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only i
 - Register KEM keys (`registerKemKey`) for every role + deposit 1 QOR per seller (left over from P0.1).
 - Acceptance: three numbers/answers in `OPEN-QUESTIONS.md` resolved with [OBSERVED].
 
-**P1.2 Quote + requirements** — `packages/x402-qorechain/src/{quote,network,types}.ts`
+**P1.2 Quote + requirements ✅** — `packages/x402-qorechain/src/{quote,network,types}.ts`
 - Acceptance: QoreSign ML-DSA-87 quote signs/verifies against the on-chain key of `seller-rating`; tamper any field → invalid (test).
 
-**P1.3 `exact` client + server + facilitator** — `exact/*.ts`, `services/facilitator/src/*`
+**P1.3 `exact` client + server + facilitator ✅** — `exact/*.ts`, `services/facilitator/src/*`
 - Acceptance: vitest: valid payment verifies; wrong nonce, low balance, expired quote, bad binding, replay → each rejected with its reason; two concurrent payments from one buyer serialise correctly.
 
-**P1.4 Seller middleware + sealed answer** — `packages/seller`, `services/sellers` (rating, pqready, oracle)
+**P1.4 Seller middleware + sealed answer ✅** — `packages/seller`, `services/sellers` (rating, pqready, oracle)
 - Prices per API-17..19 (0.05 QOR `exact`; 0.001–0.002 QOR session). Facilitator checks replayed state before every post (wrong-nonce txs are skipped silently — TRD §11).
 - Acceptance: `curl` unpaid → 402 with `PAYMENT-REQUIRED`; `turnstile pay <url>` → 200, `PAYMENT-RESPONSE` with inbox seq + L1 hash; body opens only with buyer's KEM secret (other key → fail test).
 - Evidence: E-09 first x402 paid call (L1 post hash), E-10 sealed usage record tx.
 
-**P1.5 Deploy facilitator + sellers on Railway**
+**P1.5 Deploy facilitator + sellers on Railway ✅ (US East: Railway Singapore deploys failed)**
 - Acceptance: paid call from the laptop against the Railway URLs; 20 paid calls by `scripts/traffic.mjs` in < 3 min.
 
 ### P2 — Operator service (★★★★, 18:00–19:30)
-**P2.1 Batcher loop** — `services/operator/src/{batcher,reconcile}.ts`
+**P2.1 Batcher loop ✅** — `services/operator/src/{batcher,reconcile}.ts`
 - Acceptance: on Railway, batches every ≤180 s while entries wait; restart mid-run → reconciles, no duplicate/refused submits; 100% anchored.
-**P2.2 Withdrawals** — `withdrawals.ts`, buyer CLI `withdraw`
+**P2.2 Withdrawals ✅** — `withdrawals.ts`, buyer CLI `withdraw`
 - Acceptance: first withdrawal (seller-rating) executes after its batch is final (≥ 1 h after P0.1 batch); replay of the same proof refused. Evidence E-11 withdrawal, E-12 refused replay.
-**P2.3 Receipts** — `receipts.ts`, `receipts/*.json`, CLI `receipt verify`
+**P2.3 Receipts ✅** — `receipts.ts`, `receipts/*.json`, CLI `receipt verify`
 - Acceptance: receipt verifies (6 checks); 1-byte tamper → NOT VALID. Evidence E-13.
 
 ### P3 — Watchtower + drill (★★★★, 19:00–20:15)
-**P3.1 Sync + replay** — `services/watchtower/src/{sync,replay,health}.ts`
+**P3.1 Sync + replay ✅** — `services/watchtower/src/{sync,replay,health}.ts`
 - Acceptance: `/health` synced, head lag ≤ 2 blocks; matches every past batch root.
-**P3.2 Challenge path** — `challenge.ts`; local test with a forged batch → `checkQledgerFraud` = fraud.
-**P3.3 Drill (one only; second needs owner OK)** — operator `DRILL=flip-root`
+**P3.2 Challenge path ✅ (test: forged batch = fraud, honest = not)** — `challenge.ts`; local test with a forged batch → `checkQledgerFraud` = fraud.
+**P3.3 Drill ✅ run once; our challenge lost the race (see docs/evidence/drill.md)** — operator `DRILL=flip-root`
 - Acceptance: our watchtower's `challengeBatch` lands first; batch rejected; operator re-bonds 1,000 and resumes (challenge burns 50% of the slashed bond). Evidence E-14 drill batch, E-15 challenge tx, E-16 re-bond; detect/challenge ms in `docs/evidence/drill.md`.
-**P3.4 Other rollups** — `others.ts` watches every `qledger-v1` rollup (read only, detection log). Evidence E-17.
+**P3.4 Other rollups ✅ (19 watched read-only)** — `others.ts` watches every `qledger-v1` rollup (read only, detection log). Evidence E-17.
 
 ### P4 — `batch-settlement` + MCP (★★★★★, 19:30–21:00)
 **P4.1 Session account + vouchers** — `batch/*.ts`, `packages/buyer/src/session.ts`
@@ -219,13 +219,13 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | A05 | Repo public, CI green, LICENSE present | **Passed** 17:05 | E-07 |
 | A06 | 19 tables in Neon; all Railway `/health` 200 | Not run | E-08 |
 | A07 | Replay matches every chain state root | **Passed** 17:47 (batch 0 root 463c663f… reproduced; 9 offline tests incl. tamper) | scripts/replay-check.mjs |
-| A08 | x402 paid call (`exact`) with sealed answer | Not run | E-09 |
-| A09 | Sealed usage record on chain | Not run | E-10 |
-| A10 | Payment tamper tests (6 cases) pass | Not run | |
-| A11 | Batches ≤ 180 s apart, 100% anchored | Not run | |
-| A12 | Withdrawal executed; replay refused | Not run | E-11, E-12 |
-| A13 | Receipt verifies; tamper → NOT VALID | Not run | E-13 |
-| A14 | Watchtower synced; wins the drill challenge | Not run | E-14..E-16 |
+| A08 | x402 paid call (`exact`) with sealed answer | **Passed** 18:20 (`exact`, sealed answer opened by buyer; 20/20 more on the live URLs 18:38) | E-09 tx 69D7211E…; docs/evidence/traffic-live-1.json |
+| A09 | Sealed usage record on chain | **Passed** 18:20 (sealed usage record to buyer+seller accepted as inbox post) | E-10 tx A766146D… |
+| A10 | Payment tamper tests (6 cases) pass | **Passed** (verify tests: bad signature, wrong nonce, low balance, expired quote, replay, bad binding; real ML-DSA keys) | packages/x402-qorechain/src/exact/exact.verify.test.ts |
+| A11 | Batches ≤ 180 s apart, 100% anchored | **Passed (partial)**: batches 0–4 submitted, all anchored (ML-DSA-87, 4,627 B); ≥30 batches still to come | docs/evidence/chain-log.md |
+| A12 | Withdrawal executed; replay refused | **Passed** 17:57 (executed, replay refused code 28) | E-11 3F164F4E…, E-12 39F58707… |
+| A13 | Receipt verifies; tamper → NOT VALID | **Passed (partial)**: receipt built and verified in mode chain; tamper test in core/ops; browser + Solidity verify pending (P6.4, P7.1) | receipts/batch-0.json, exit-0-0.json |
+| A14 | Watchtower synced; wins the drill challenge | **PARTIAL**: watchtower synced (head lag 0, WS), detected the drill in 1.8 s, built + sent a valid challenge; **a third-party bot challenged first**, so we did not win the race | docs/evidence/drill.md E-14..E-16 |
 | A15 | 50 calls redeemed in one post; equivocation caught | Not run | E-18 |
 | A16 | MCP client pays a tool | Not run | E-19 |
 | A17 | Judge path ≤ 60 s in a private window, no wallet | Not run | |

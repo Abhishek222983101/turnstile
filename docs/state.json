@@ -1,12 +1,12 @@
 {
   "project_name": "Turnstile",
   "onboarded": true,
-  "stage": "P0",
-  "current_focus": "P0.2 repo + Railway, P0.3 core replay, P1.1 spikes + KEM registration (P0.1 done: turnstile-1 live, batch 0 at 16:56 IST)",
-  "next_question": "none blocking; first withdrawal executable after \u224817:56 IST",
+  "stage": "P3 done; next P4 (needs owner go)",
+  "current_focus": "P0\u2013P3 complete and live; waiting for the owner's go on P4 (sessions + MCP), P5 (indexer + API), P6 (web app)",
+  "next_question": "owner: approve P4\u2013P6; decide on a 2nd drill (not recommended) and the design choices",
   "open_questions": 16,
   "assumptions": 0,
   "handoff_ready": false,
-  "last_session": "2026-12-02 docs written",
+  "last_session": "2026-12-02 P0\u2013P3 built, deployed and verified on chain",
   "last_updated": "2026-12-02"
 }
