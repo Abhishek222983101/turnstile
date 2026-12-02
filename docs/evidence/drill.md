@@ -21,3 +21,16 @@ last_updated: 2026-12-02
 
 ## Guard failure found and fixed during the drill
 The operator crashed writing `var/drill.done` (Railway has no `var/` folder) after the drill batch landed, before saving its durable guard to Neon. We disarmed it within a minute (`DRILL=off`, token consumed) and wrote the guard row (`chain_cursor operator:drill-batch = 5`). No second drill ran. Fix: the guard is written to Neon before the file (follow-up).
+
+---
+# Second fraud drill, 3 Dec 2026 (02:08 IST = 20:38 UTC on 2 Dec), run with the owner's approval after the speed-ups
+| Step | Time (UTC) | Block | What | Proof |
+|---|---|---|---|---|
+| 1 | 20:38:40 | 11166566 | Our operator submitted **batch 108 with one bit of the state root flipped**, on purpose | tx `A22518C344FAD9B852FE55A4D3658494A9C7E5FF13EAC3EBDC2834687F97BF86` |
+| 2 | 20:38:42 | | **Our watchtower detected it 1,796 ms after the block** (`replay_mismatch`, batch 108) | watchtower log, T-12 watch event |
+| 3 | 20:38:43 | **11166568** | **Another watcher's challenge landed first**; the chain rejected the batch | `MsgChallengeBatch` from `qor1axgklr83…` |
+| 4 | 20:38:44 | 11166569 | Our challenge and three others landed one block later and were refused: "batch 108 is rejected: batch already finalized" | our tx `75F5A15E8CF981BA9932A3BCCDF8C7C677A3610439DCBCD5CE5574C271BC9136` (code 9) |
+| 5 | 20:41:48 | | The operator re-bonded 1,000 QOR and resumed honest batching | tx `CA5400F97559BF28D90BED965D9165469E6C75F0DFD5884CD6C9DF4C7C62D5FE` |
+
+**Result: we lost the race again, by one block.** Detection (1.8 s from block time, which is about 0.4 s after the block committed) was good. The loss was on our side after detection: the challenge was sent at 20:38:44, 2.2 s after the decision, because the watchtower awaited two database writes (to a database in Singapore) before it sent. Fixed afterwards (the challenge now starts before any database write); not yet re-proven by a drill.
+Funds used: the operator's 1,000 QOR bond was slashed and re-bonded; the watchtower's challenge bond was not taken because its challenge was refused.

@@ -79,7 +79,7 @@ Use it from an AI assistant: `claude mcp add turnstile -- pnpm --filter @turnsti
 ## Honest limits ([`LIMITS.md`](LIMITS.md), [`CURRENT-STATE`](docs/04-DELIVERY/CURRENT-STATE.md))
 - A single payment takes about 10 s (it waits for on-chain inclusion); a session call takes about 1.3 s. A single payment costs 0.12 QOR so it covers its ~0.1 QOR posting cost; a session call costs 0.002 QOR.
 - Some traffic is **automated demo traffic from our own buyers** (sessions and small withdrawals); single payments come from the playground, the CLI and tests. Our sellers, buyers and watchtower are ours; testnet only.
-- Our own watchtower did not win the drill challenge. Since then its decision path was cut from about 4 s to about 0.3 s (inbox entries are prefetched, measured on real data by `scripts/watch-bench.mjs`; live decisions now take about 2 s from block time). We did **not** re-run the race: a second drill costs the operator's 1,000 QOR bond and the operator holds 713 QOR. 
+- Our own watchtower did not win the drill challenge. Since then its decision path was cut from about 4 s to about 0.3 s (inbox entries are prefetched, measured on real data by `scripts/watch-bench.mjs`; live decisions now take about 2 s from block time). **We re-ran the race (drill 2, 3 Dec 02:08 IST) and lost by one block again**: our detection took 1.8 s, another watcher's challenge landed in block 11166568 and ours in 11166569; we then found and fixed a 2 s database wait before the send ([`docs/evidence/drill.md`](docs/evidence/drill.md)). 
 - Built but not exercised by us: the QoreX deposit page (needs the wallet owner to approve in QoreX).
 
 ## Docs

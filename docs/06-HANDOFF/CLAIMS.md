@@ -41,5 +41,5 @@ last_updated: 2026-12-02
 | C-31 | An agent's spending limit is held on chain and enforced on real payments | E-28, E-29 | ✅ |
 | C-32 | A hosted MCP endpoint charges per tool call | E-30 | ✅ |
 | C-33 | A zero-knowledge proof of the fee is verified in Solidity on QoreChain | E-31 | ✅ |
-| C-34 | Our watchtower decision path takes about 0.3 s on real data | `scripts/watch-bench.mjs` | ✅ (race not re-run) |
+| C-34 | Our watchtower decision path takes about 0.3 s on real data (race re-run twice, lost by one block both times) | `scripts/watch-bench.mjs`, `docs/evidence/drill.md` | ✅ for the measurement; ❌ no win claimed |
 
