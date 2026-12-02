@@ -43,3 +43,5 @@ Start with `AGENTS.md` (how to review and run), then `PROOF.md` (every claim →
 - [contracts/src/AgentSpendCap.sol](contracts/src/AgentSpendCap.sol): on-chain agent spending caps, enforced by the facilitator (see /app/caps)
 - Hosted MCP server that charges per tool call: `POST https://sellers-production-9b830a21.up.railway.app/mcp`; client: `turnstile mcp-call` / `payMcp`
 - Fee split: `GET https://facilitator-production-7f4aa7c5.up.railway.app/fees`; sealed exit files: `GET /api/v1/exits/:batch/:index`
+
+Demo video (2:15, unlisted): https://www.youtube.com/watch?v=iiFPC542Xms

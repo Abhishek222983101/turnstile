@@ -19,12 +19,20 @@
 <br>
 
 [**▶ Live site**](https://turnstile-seven.vercel.app) &nbsp;·&nbsp;
-[**🎬 Demo video**](https://drive.google.com/drive/folders/1zVqfGiDj7KBNVyo6ZniGqTaWJT6XgN9_?usp=sharing) &nbsp;·&nbsp;
+[**🎬 Demo video (2:15)**](https://www.youtube.com/watch?v=iiFPC542Xms) &nbsp;·&nbsp;
 [**🧾 Every proof**](https://turnstile-seven.vercel.app/app/proof) &nbsp;·&nbsp;
 [**🧪 Playground**](https://turnstile-seven.vercel.app/app/playground) &nbsp;·&nbsp;
 [**📜 PROOF.md**](PROOF.md) &nbsp;·&nbsp;
 [**⚠️ LIMITS.md**](LIMITS.md) &nbsp;·&nbsp;
 [**🤖 For agents**](#-for-reviewing-agents)
+
+</div>
+
+<div align="center">
+
+[![Turnstile demo video: a turnstile, a coin, and the whole flow end to end](https://img.youtube.com/vi/iiFPC542Xms/maxresdefault.jpg)](https://www.youtube.com/watch?v=iiFPC542Xms)
+
+<sub>2 minutes 15 seconds, narrated with captions. Click to watch on YouTube.</sub>
 
 </div>
 

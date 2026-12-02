@@ -51,3 +51,5 @@ Never show secrets, mnemonics or `~/.config/turnstile` on screen.
 - [ ] **Check again** pressed; Verified list screenshot saved to `docs/media/verified.png`
 - [ ] Railway services healthy; watchtower `/health` green; Vercel production deploy is the latest commit
 - [ ] `git log` shows no secrets (`gitleaks detect` clean)
+
+Demo video (2:15, unlisted): https://www.youtube.com/watch?v=iiFPC542Xms

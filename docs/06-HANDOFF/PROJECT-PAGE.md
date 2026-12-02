@@ -42,3 +42,5 @@ TypeScript monorepo: x402 binding, seller middleware, buyer SDK/CLI, facilitator
 **Add to the end of "How it's made" (paste):** Circom 2 + snarkjs for the fee proof (`packages/zk`), Foundry contracts `AgentSpendCap`, `FeeAudit` and `TurnstileReceipts` on QoreChain's EVM (0x16c2cb5600d37195C88fde5327771652b1d02dFd, 0xAE05f8faDD76F827B3e80A3382a54cF31A4549A5, 0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0), the MCP TypeScript SDK for the stdio server and a hand-written stateless JSON-RPC endpoint for the hosted one.
 
 After saving, press **Check again**.
+
+Demo video (2:15, unlisted): https://www.youtube.com/watch?v=iiFPC542Xms
