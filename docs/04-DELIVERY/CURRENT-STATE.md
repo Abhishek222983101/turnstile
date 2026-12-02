@@ -62,3 +62,4 @@ last_updated: 2026-12-02
 Built and live: facilitator fee split (E-27), `AgentSpendCap` with facilitator enforcement and a real refuse/pass proof (E-28, E-29), hosted charging MCP server (E-30), zero-knowledge fee audit verified in Solidity (E-31), sealed exit files, watchtower prefetch (decision path 0.3 s on real data; live about 2 s from block time), caps and zk pages. Not done: the outside-bot race was not re-run (operator holds 713 QOR, a drill costs a 1,000 QOR bond), no public ZK ceremony.
 
 Drill 2 (3 Dec 02:08 IST): lost by one block; a 2 s database wait before the send was found and fixed (not re-proven). Funds sent by the owner: 2,000 QOR to the watchtower, 2,000 to the operator, 500 to the facilitator.
+Drill 3 (3 Dec 02:41 IST): **won** by one block; the watchtower was paid 499.82 QOR (E-32).

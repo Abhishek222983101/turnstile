@@ -16,7 +16,7 @@ Record https://turnstile-seven.vercel.app in a private window, 1080p, browser zo
 | 1:30–1:50 | **/app/caps**: press **Ask the contract** (allowed); set the amount to 150001 and ask again (refused). Point at the revoke and refused-payment line. | "An agent's spending limit lives on chain. We revoked it, a real payment was refused, we set it again, and payments passed." |
 | 1:50–2:10 | **/app/zk**: Ask the contract (valid), tick Tamper and ask again (rejected). | "A zero-knowledge proof shows the facilitator fee is exactly its share of private earnings, and a Solidity contract checks it on QoreChain." |
 | 2:10–2:25 | **/app/sellers**: scroll to the fee split and its transactions. Mention the hosted MCP endpoint. | "Sellers pay the facilitator a fee as ordinary rollup transfers. Agents can also pay an MCP server per tool call." |
-| 2:25–2:42 | **Watchtower** page. | "We tested the watchtower on ourselves. It detected a forged batch in under two seconds; an outside watcher was one block faster, twice, and we say so. We found and fixed why." |
+| 2:25–2:42 | **Watchtower** page. | "We tested the watchtower on ourselves. It detected a forged batch in under two seconds; an outside watcher beat us by one block twice. We found our own delay, fixed it, and the third time our challenge landed first and the chain paid our watchtower about 500 QOR." |
 | 2:42–2:55 | **Proof** page: the table and "found on chain" column. Then the README. | "Every claim has a transaction. Turnstile: pay per call, settled on QoreChain." |
 
 Do not show: key files, `.env`, dashboards with account details, the Railway/Neon/Vercel consoles.

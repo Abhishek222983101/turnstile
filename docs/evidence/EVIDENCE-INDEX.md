@@ -52,3 +52,4 @@ Kind: **tx** = QoreChain tx hash · **list** = query result (count) · **file** 
 | E-31 | ZK fee proof verified in Solidity and recorded | EVM tx `0xb477295f…c50c` (300,404 gas); contracts `0x4E499B47…1205`, `0xAE05f8fa…49A5`; `docs/evidence/zk-fee-proof.json` |
 | — | Sealed exit file opened with the right key only, 8 checks valid | `receipts/exit-sealed-75-42.json`, `node scripts/claim.mjs … --verify-only --owner seller-pqready` |
 | — | Watchtower dry run on real data: replay from memory 49 ms + proof build and decision 251 ms = 0.3 s | `node scripts/watch-bench.mjs` |
+| E-32 | Drill 3: our watchtower's challenge won (block 11167889, other watcher 11167890), reward 499.82 QOR | tx `9DCFAF0B…4634C`, drill batch `B53D1DDD…B9FD2` |

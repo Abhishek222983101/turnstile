@@ -34,3 +34,16 @@ The operator crashed writing `var/drill.done` (Railway has no `var/` folder) aft
 
 **Result: we lost the race again, by one block.** Detection (1.8 s from block time, which is about 0.4 s after the block committed) was good. The loss was on our side after detection: the challenge was sent at 20:38:44, 2.2 s after the decision, because the watchtower awaited two database writes (to a database in Singapore) before it sent. Fixed afterwards (the challenge now starts before any database write); not yet re-proven by a drill.
 Funds used: the operator's 1,000 QOR bond was slashed and re-bonded; the watchtower's challenge bond was not taken because its challenge was refused.
+
+---
+# Third fraud drill, 3 Dec 2026 (02:41 IST = 21:10 UTC on 2 Dec): **our watchtower won**
+Run with the owner's approval after the fix from drill 2 (the challenge now starts before any database write).
+| Step | Time (UTC) | Block | What | Proof |
+|---|---|---|---|---|
+| 1 | 21:10:55 | 11167887 | The operator submitted **batch 115 with one bit of the state root flipped**, on purpose | tx `B53D1DDD2D27F33BA9FE6BBCAC45A8DBE788C70DEDB84AD12F13E078876B9FD2` |
+| 2 | 21:10:57 | | Our watchtower detected it **1,771 ms after the block** (`replay_mismatch`) and sent a 25,369-byte fraud proof | watchtower log |
+| 3 | 21:10:58 | **11167889** | **Our challenge was included first** (code 0); the chain rejected batch 115 and paid our watchtower **499.82 QOR** (`challenge_won`, balance delta 499,820,000 uqor) | tx `9DCFAF0BF88349ABEFA81161C750567A9111EBA73CA6401279471646C344634C` |
+| 4 | 21:11:00 | 11167890 | The other watcher's challenge (`qor1axgklr83…`) landed **one block later** | block 11167890 |
+| 5 | 21:14:00 | | The operator re-bonded 1,000 QOR and resumed honest batching | tx `8BC8B9F93747AE3DBE485D3BD8FB6A451C84C077EE5C9B62821D17A93692F023` |
+
+**Result: we won the race by one block.** This is one win in three drills; drills 1 and 2 were lost by one block each (see above), so the honest summary is "close race, won once after fixing our own delay", not "always first". Funds: the operator's 1,000 QOR bond was slashed and re-bonded; the watchtower earned about 500 QOR.
