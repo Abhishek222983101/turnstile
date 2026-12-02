@@ -34,9 +34,16 @@
 
 <sub>2 minutes 15 seconds, narrated with captions. Click to watch on YouTube.</sub>
 
+<br>
+
+<img src="docs/assets/demo-reel.gif" alt="The whole product in 30 seconds: a paid call, a session, verify and tamper, a spending cap, a zero knowledge proof and the watchtower" width="86%">
+
+<sub><b>The whole product in 30 seconds</b>, recorded on the live site and sped up. Nothing here is mocked.</sub>
+
 </div>
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## In 30 seconds
 
@@ -50,21 +57,15 @@
 <div align="center">
 
 <table>
-<tr>
-<td width="33%" align="center"><img src="docs/assets/demo-pay.gif" alt="One paid call: a signed price, a post quantum payment, a sealed answer" width="100%"><br><b>1 · One paid call</b><br><sub>Signed price, ML-DSA-44 payment, sealed answer</sub></td>
-<td width="33%" align="center"><img src="docs/assets/demo-session.gif" alt="A session settles many calls in one transaction" width="100%"><br><b>2 · A session</b><br><sub>Twelve calls, two chain transactions</sub></td>
-<td width="33%" align="center"><img src="docs/assets/demo-verify.gif" alt="A receipt verifies on chain and in Solidity, then fails when tampered" width="100%"><br><b>3 · Verify, then tamper</b><br><sub>On chain and in Solidity, one character breaks both</sub></td>
-</tr>
-<tr>
-<td width="33%" align="center"><img src="docs/assets/demo-caps.gif" alt="An agent spending cap held by a contract on QoreChain" width="100%"><br><b>4 · A cap the agent can't talk past</b><br><sub>The limit lives in a contract on chain</sub></td>
-<td width="33%" align="center"><img src="docs/assets/demo-zk.gif" alt="A zero knowledge proof of the fee verified by a Solidity contract" width="100%"><br><b>5 · Prove the fee, hide the earnings</b><br><sub>Groth16 proof checked inside QoreChain</sub></td>
-<td width="33%" align="center"><img src="docs/assets/demo-drills.gif" alt="Three fraud drills: lost by one block, lost by one block, won" width="100%"><br><b>6 · The watchtower</b><br><sub>Three drills: lost, lost, won</sub></td>
-</tr>
+<tr><td width="50%" valign="top"><img src="docs/assets/demo-pay.gif" alt="1 · One paid call" width="100%"><br><b>1 · One paid call</b><br><sub>A signed price, an ML-DSA-44 payment and a sealed answer. The diagram lights up as each step happens.</sub></td><td width="50%" valign="top"><img src="docs/assets/demo-session.gif" alt="2 · A session" width="100%"><br><b>2 · A session</b><br><sub>Twelve calls settle in two chain transactions. Fifty settle in one.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/assets/demo-verify.gif" alt="3 · Verify, then tamper" width="100%"><br><b>3 · Verify, then tamper</b><br><sub>The same receipt checked in the SDK and inside a Solidity contract. Change one character and both fail.</sub></td><td width="50%" valign="top"><img src="docs/assets/demo-caps.gif" alt="4 · A cap the agent can't talk past" width="100%"><br><b>4 · A cap the agent can't talk past</b><br><sub>The limit lives in a contract on QoreChain. Allowed at 0.12 QOR, refused at 150001 units.</sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/assets/demo-zk.gif" alt="5 · Prove the fee, hide the earnings" width="100%"><br><b>5 · Prove the fee, hide the earnings</b><br><sub>A Groth16 proof checked inside QoreChain. Lower the fee by one unit and it is rejected.</sub></td><td width="50%" valign="top"><img src="docs/assets/demo-drills.gif" alt="6 · The watchtower" width="100%"><br><b>6 · The watchtower</b><br><sub>Three forged batches: lost by one block, lost by one block, then won and paid 499.82 QOR.</sub></td></tr>
 </table>
 
 </div>
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## Problem, idea, solution
 
@@ -81,7 +82,8 @@
 5. **Watch.** A separate watchtower replays every batch from the raw inbox and sends a fraud proof if a root is wrong.
 6. **Withdraw and verify.** Sellers withdraw with a Merkle proof. Anyone can check a receipt against the chain, or inside a Solidity contract.
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## Try it yourself
 
@@ -117,9 +119,23 @@ pnpm install && pnpm test && pnpm --filter @turnstile/zk test && node scripts/ap
 A paid call from the buyer CLI and the hosted MCP server need keys in `~/.config/turnstile` (see [`docs/00-START-HERE.md`](docs/00-START-HERE.md)):
 `pnpm --filter @turnstile/buyer turnstile pay <url> --role buyer-a` and `turnstile mcp-call <mcp-url> <tool> key=value`.
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## How it flows
+
+<div align="center">
+
+<img src="docs/assets/payment-flow.svg" alt="The six steps of a payment, lit one after another" width="100%">
+
+<br><br>
+
+<img src="docs/assets/architecture.svg" alt="Animated architecture: coins move from the agent to the seller, facilitator and rollup, the sealed answer returns, the operator anchors batches and the watchtower replays them" width="100%">
+
+</div>
+
+<details>
+<summary><b>Same flow as a sequence diagram</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -143,31 +159,11 @@ sequenceDiagram
   W-->>Q: fraud proof if a root is wrong
 ```
 
-```mermaid
-flowchart LR
-  subgraph Buyer["Buyer"]
-    AG[Agent or MCP client] --- SP[Spending policy]
-  end
-  subgraph TS["Turnstile"]
-    SE[Sellers: rating, PQ readiness, oracle] --- FA[Facilitator]
-    FA --- RO[(Rollup on QoreChain)]
-    OP[Operator] --- RO
-    WT[Watchtower] --- RO
-    IX[Indexer] --- DB[(Neon)]
-  end
-  subgraph EVM["QoreChain EVM"]
-    TR[TurnstileReceipts]:::c
-    CAP[AgentSpendCap]:::c
-    FEE[FeeAudit and Groth16 verifier]:::c
-  end
-  AG --> SE
-  FA -. checks the agent's cap .-> CAP
-  OP -. anchor .-> TR
-  SE -. fee proof .-> FEE
-  classDef c fill:#e8eeff,stroke:#1d3cff
-```
+</details>
 
----
+
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## What we built
 
@@ -187,7 +183,8 @@ flowchart LR
 | **Sign In With QoreChain** | Sellers sign in with a post quantum signature checked against the chain | [Seller](https://turnstile-seven.vercel.app/app/seller) | E-24 |
 | **Crypto inventory** | QoreScan CBOM: 48 components, ML-DSA-87 and ML-KEM-1024 included | [`cbom.json`](cbom.json) | E-26 |
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## QoreChain technology used
 
@@ -207,7 +204,8 @@ flowchart LR
 
 Contracts on QoreChain EVM (chain id 9800): `TurnstileReceipts` `0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0` · `AgentSpendCap` `0x16c2cb5600d37195C88fde5327771652b1d02dFd` · `FeeAudit` `0xAE05f8faDD76F827B3e80A3382a54cF31A4549A5` · Groth16 verifier `0x4E499B476A556F1086B0813f104637C469F21205`.
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## Live system
 
@@ -220,7 +218,8 @@ Contracts on QoreChain EVM (chain id 9800): `TurnstileReceipts` `0x970B29eB9C454
 | Watchtower | `services/watchtower` | [health](https://watchtower-production-0e253ec0.up.railway.app/health) |
 | Indexer | `services/indexer` | [health](https://indexer-production-912ec5f4.up.railway.app/health) |
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## 🤖 For reviewing agents
 
@@ -254,7 +253,8 @@ contracts: [TurnstileReceipts, AgentSpendCap, FeeAudit, Groth16Verifier]
 | How AI tools were used | [`AI_USAGE.md`](AI_USAGE.md) |
 | Competitor comparison | [`docs/01-BUSINESS/COMPETITOR-DELTA.md`](docs/01-BUSINESS/COMPETITOR-DELTA.md) |
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## Honest limits
 
@@ -268,7 +268,8 @@ Full list in [`LIMITS.md`](LIMITS.md). The ones that matter most:
 - The zero knowledge setup was run once, locally, by one contributor. That is fine for testnet and not for production.
 - Nothing here is audited. Testnet only, and test QOR has no value.
 
----
+
+<img src="docs/assets/divider.svg" width="100%" alt="">
 
 ## Repo map
 

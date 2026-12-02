@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-label="Turnstile architecture: an agent pays a seller, the facilitator posts to the rollup, the answer returns sealed, the operator anchors batches on QoreChain and the watchtower replays them">
+<defs><style>.h{font:700 22px 'Helvetica Neue',Arial,sans-serif;fill:#0b0b0f}.m{font:500 15px 'SFMono-Regular',Menlo,Consolas,monospace;fill:#4c4d55}.t{font:400 40px Georgia,serif;fill:#0b0b0f}</style>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#eef2ff"/></linearGradient></defs>
+<rect width="1280" height="560" rx="22" fill="url(#bg)"/>
+<text x="40" y="52" class="t">How a payment moves</text>
+<path d="M 250,270 L 350,270" fill="none" stroke="#0b0b0f" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M 540,270 L 650,270" fill="none" stroke="#0b0b0f" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M 840,270 L 950,270" fill="none" stroke="#0b0b0f" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M 1090,222 C 1090,70 150,70 150,222" fill="none" stroke="#1d3cff" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M 740,420 C 740,360 880,330 990,318" fill="none" stroke="#0b0b0f" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M 1100,420 L 1100,318" fill="none" stroke="#c2261b" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M 650,470 L 560,470" fill="none" stroke="#0f7b4b" stroke-opacity=".28" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+<g><rect x="60" y="222" width="190" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.0;0.0278;0.1333;0.1778;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.0;0.0278;0.1333;0.1778;1" values="#c9c9ce;#c9c9ce;#0f7b4b;#0f7b4b;#c9c9ce;#c9c9ce"/></rect>
+<text x="155.0" y="266.0" text-anchor="middle" class="h">AI agent</text><text x="155.0" y="292.0" text-anchor="middle" class="m">signs ML-DSA-44</text></g>
+<g><rect x="350" y="222" width="190" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.1;0.1278;0.2444;0.2889;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.1;0.1278;0.2444;0.2889;1" values="#c9c9ce;#c9c9ce;#0b0b0f;#0b0b0f;#c9c9ce;#c9c9ce"/></rect>
+<text x="445.0" y="266.0" text-anchor="middle" class="h">Seller API</text><text x="445.0" y="292.0" text-anchor="middle" class="m">402 + signed quote</text></g>
+<g><rect x="650" y="222" width="190" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.2111;0.2389;0.3556;0.4;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.2111;0.2389;0.3556;0.4;1" values="#c9c9ce;#c9c9ce;#0b0b0f;#0b0b0f;#c9c9ce;#c9c9ce"/></rect>
+<text x="745.0" y="266.0" text-anchor="middle" class="h">Facilitator</text><text x="745.0" y="292.0" text-anchor="middle" class="m">verify · post · gas</text></g>
+<g><rect x="950" y="222" width="300" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.3222;0.35;0.7111;0.7556;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.3222;0.35;0.7111;0.7556;1" values="#c9c9ce;#c9c9ce;#1d3cff;#1d3cff;#c9c9ce;#c9c9ce"/></rect>
+<text x="1100.0" y="266.0" text-anchor="middle" class="h">Rollup turnstile-1</text><text x="1100.0" y="292.0" text-anchor="middle" class="m">on QoreChain</text></g>
+<g><rect x="650" y="420" width="190" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.5556;0.5833;0.7333;0.7778;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.5556;0.5833;0.7333;0.7778;1" values="#c9c9ce;#c9c9ce;#0f7b4b;#0f7b4b;#c9c9ce;#c9c9ce"/></rect>
+<text x="745.0" y="464.0" text-anchor="middle" class="h">Operator</text><text x="745.0" y="490.0" text-anchor="middle" class="m">batches · ML-DSA-87</text></g>
+<g><rect x="950" y="420" width="300" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.7778;0.8056;0.9111;0.9556;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.7778;0.8056;0.9111;0.9556;1" values="#c9c9ce;#c9c9ce;#c2261b;#c2261b;#c9c9ce;#c9c9ce"/></rect>
+<text x="1100.0" y="464.0" text-anchor="middle" class="h">Watchtower</text><text x="1100.0" y="490.0" text-anchor="middle" class="m">replays every batch</text></g>
+<g><rect x="310" y="420" width="250" height="96" rx="16" fill="#fff" stroke="#0b0b0f" stroke-opacity=".18" stroke-width="2">
+<animate attributeName="fill" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.7111;0.7389;0.8444;0.8889;1" values="#fff;#fff;#e8eeff;#e8eeff;#fff;#fff"/>
+<animate attributeName="stroke" dur="9.0s" repeatCount="indefinite" keyTimes="0;0.7111;0.7389;0.8444;0.8889;1" values="#c9c9ce;#c9c9ce;#0f7b4b;#0f7b4b;#c9c9ce;#c9c9ce"/></rect>
+<text x="435.0" y="464.0" text-anchor="middle" class="h">QoreChain EVM</text><text x="435.0" y="490.0" text-anchor="middle" class="m">Receipts · Caps · FeeAudit</text></g>
+<text x="300" y="254" text-anchor="middle" class="m" fill="#b07a00">price</text><text x="595" y="254" text-anchor="middle" class="m" fill="#4c4d55">pay</text><text x="895" y="254" text-anchor="middle" class="m" fill="#4c4d55">post</text>
+<text x="620" y="138" text-anchor="middle" class="m" fill="#1d3cff">answer sealed with ML-KEM-1024, only the agent can open it</text>
+<text x="772" y="368" text-anchor="start" class="m" fill="#4c4d55">state root</text><text x="1088" y="372" text-anchor="end" class="m" fill="#c2261b">fraud proof if wrong</text><text x="605" y="456" text-anchor="middle" class="m" fill="#0f7b4b">anchor</text>
+<g><circle r="11" fill="#f6b73c" stroke="#0b0b0f" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="0.0s" repeatCount="indefinite" path="M 250,270 L 350,270" keyPoints="0;1;1" keyTimes="0;0.1111;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="0.0s" repeatCount="indefinite" keyTimes="0;0.01;0.1111;0.1211;1" values="0;1;1;0;0"/></circle></g><g><circle r="11" fill="#f6b73c" stroke="#0b0b0f" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="0.9s" repeatCount="indefinite" path="M 540,270 L 650,270" keyPoints="0;1;1" keyTimes="0;0.1111;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="0.9s" repeatCount="indefinite" keyTimes="0;0.01;0.1111;0.1211;1" values="0;1;1;0;0"/></circle></g><g><circle r="11" fill="#f6b73c" stroke="#0b0b0f" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="1.9s" repeatCount="indefinite" path="M 840,270 L 950,270" keyPoints="0;1;1" keyTimes="0;0.1111;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="1.9s" repeatCount="indefinite" keyTimes="0;0.01;0.1111;0.1211;1" values="0;1;1;0;0"/></circle></g>
+<g><circle r="12" fill="#1d3cff" stroke="#fff" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="3.2s" repeatCount="indefinite" path="M 1090,222 C 1090,70 150,70 150,222" keyPoints="0;1;1" keyTimes="0;0.2667;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="3.2s" repeatCount="indefinite" keyTimes="0;0.01;0.2667;0.2767;1" values="0;1;1;0;0"/></circle></g>
+<g><circle r="9" fill="#0f7b4b" stroke="#fff" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="5.0s" repeatCount="indefinite" path="M 740,420 C 740,360 880,330 990,318" keyPoints="0;1;1" keyTimes="0;0.1556;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="5.0s" repeatCount="indefinite" keyTimes="0;0.01;0.1556;0.1656;1" values="0;1;1;0;0"/></circle></g><g><circle r="9" fill="#0f7b4b" stroke="#fff" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="6.4s" repeatCount="indefinite" path="M 650,470 L 560,470" keyPoints="0;1;1" keyTimes="0;0.1111;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="6.4s" repeatCount="indefinite" keyTimes="0;0.01;0.1111;0.1211;1" values="0;1;1;0;0"/></circle></g><g><circle r="9" fill="#c2261b" stroke="#fff" stroke-width="2" opacity="0">
+<animateMotion dur="9.0s" begin="7.0s" repeatCount="indefinite" path="M 1100,420 L 1100,318" keyPoints="0;1;1" keyTimes="0;0.1222;1" calcMode="linear"/>
+<animate attributeName="opacity" dur="9.0s" begin="7.0s" repeatCount="indefinite" keyTimes="0;0.01;0.1222;0.1322;1" values="0;1;1;0;0"/></circle></g>
+<g transform="translate(60 536)"><circle r="7" fill="#f6b73c"/><text x="14" y="5" class="m">payment</text><circle cx="150" r="7" fill="#1d3cff"/><text x="164" y="5" class="m">sealed answer</text><circle cx="350" r="7" fill="#0f7b4b"/><text x="364" y="5" class="m">anchor</text><circle cx="470" r="7" fill="#c2261b"/><text x="484" y="5" class="m">fraud proof</text></g>
+</svg>
