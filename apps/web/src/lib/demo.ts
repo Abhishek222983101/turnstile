@@ -28,3 +28,34 @@ export async function* runDemo(resource: DemoResource, input: string): AsyncGene
   }
   await job;
 }
+
+/* Session demo (P4.1): the demo buyer opens a session, makes N paid calls with vouchers (no per-call chain round trip), and the seller
+   redeems them in ONE post. Streams every step; ends with the two on-chain transactions that carried all N payments. */
+import { BuyerSession } from "@turnstile/buyer";
+import { db, sql } from "@turnstile/db";
+
+export const SESSION_CALLS = 12;
+export async function* runDemoSession(calls = SESSION_CALLS): AsyncGenerator<Record<string, unknown>> {
+  const queue: Record<string, unknown>[] = []; let wake: (() => void) | undefined; let done = false;
+  const push = (e: Record<string, unknown>) => { queue.push(e); wake?.(); };
+  const buyer = new Buyer({ key: loadRoleKey("buyer-demo"), policy: { perCallMaxUqor: 100_000n, dailyMaxUqor: 5_000_000n } });
+  const job = (async () => {
+    const t0 = Date.now();
+    const s = await BuyerSession.open(buyer, SERVICES.sellers, "oracle", { creditUqor: BigInt(calls) * 2000n, onStep: (k, d) => push({ step: k, ...d }) });
+    push({ step: "open_done", ms: Date.now() - t0 });
+    let fundTx = s.fundTx;
+    for (let i = 1; i <= calls; i++) { const r = await s.fetch("/v1/oracle/params"); push({ step: "call", i, ms: r.ms.total, cumulativeUqor: r.session.cumulative, epoch: r.session.epoch, voucher: r.paid!.paymentId }); }
+    // the seller redeems in the background once the credit is used; wait for the transaction to appear
+    let redeemTx: string | undefined;
+    for (let k = 0; k < 20 && !redeemTx; k++) {
+      const q = await db().execute(sql`select i.l1_tx from redemptions r join inbox_posts i on i.id=r.post_id where r.session_id=${s.terms.sessionId} order by r.epoch limit 1`);
+      redeemTx = (q.rows[0] as { l1_tx?: string } | undefined)?.l1_tx; if (!redeemTx) await new Promise((r) => setTimeout(r, 1500));
+    }
+    push({ step: "settled", fundTx, redeemTx, calls, chainTransactions: redeemTx ? 2 : 1, totalMs: Date.now() - t0, paidUqor: String(BigInt(calls) * 2000n), sessionId: s.terms.sessionId });
+  })().catch((e) => push({ step: "error", message: String((e as Error).message).slice(0, 300) })).finally(() => { done = true; wake?.(); });
+  while (!done || queue.length) {
+    if (!queue.length) await new Promise<void>((r) => { wake = r; });
+    while (queue.length) yield queue.shift()!;
+  }
+  await job;
+}

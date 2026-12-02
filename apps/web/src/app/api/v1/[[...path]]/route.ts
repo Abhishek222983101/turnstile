@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { createRdkClient, verifySettlementReceipt, type SettlementReceipt } from "@qorechain/rdk";
 import { db, sql } from "@turnstile/db";
 import * as data from "@/lib/data";
-import { runDemo, DEMO_RESOURCES, demoPrice, type DemoResource } from "@/lib/demo";
+import { runDemo, runDemoSession, SESSION_CALLS, DEMO_RESOURCES, demoPrice, type DemoResource } from "@/lib/demo";
 import { takeDemo } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
@@ -57,6 +57,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ path?: string[
   const p = (await ctx.params).path ?? [];
   if (p[0] === "receipts" && p[1] === "verify") return verify(req);
   if (p[0] === "demo" && p[1] === "pay") return demoPay(req);
+  if (p[0] === "demo" && p[1] === "session") return demoSession(req);
   return err(404, "not_found", "unknown route");
 }
 
@@ -112,4 +113,19 @@ async function demoPay(req: Request) {
     },
   });
   return new Response(stream, { headers: { ...CORS, "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no", "ratelimit-remaining": String(gate.remaining) } });
+}
+
+async function demoSession(req: Request) {
+  const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0]!.trim();
+  const gate = await takeDemo(ip, BigInt(SESSION_CALLS) * 2000n + 4000n);
+  if (!gate.ok) return err(gate.code === "rate_limited" ? 429 : 503, gate.code, gate.code === "rate_limited" ? "demo limit reached for this hour" : "the daily demo budget is used up; try again tomorrow", { "retry-after": String(gate.retryAfterS) });
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(ctl) {
+      try { for await (const ev of runDemoSession()) ctl.enqueue(enc.encode(JSON.stringify(bigintSafe(ev)) + "\n")); }
+      catch (e) { ctl.enqueue(enc.encode(JSON.stringify({ step: "error", message: String((e as Error).message).slice(0, 200) }) + "\n")); }
+      finally { ctl.close(); }
+    },
+  });
+  return new Response(stream, { headers: { ...CORS, "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
 }
