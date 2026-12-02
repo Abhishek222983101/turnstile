@@ -214,11 +214,11 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 |---|---|---|---|
 | A01 | Operator funded, roles distributed in one tx | **Passed** 16:55 | E7F4CAEE… (14,000 in) · EA6CDA3D… (170 split) |
 | A02 | `turnstile-1` created, bonded | **Passed** 16:53 | E-01 10E614CF…, E-02 3EE6A461… |
-| A03 | KEM keys registered for all roles | Not run | E-03 |
+| A03 | KEM keys registered for all roles | **Passed** 17:55 (8/8) | E-03 docs/evidence/p1-1-spikes.md |
 | A04 | First anchored batch | **Passed** 16:56 (submitted; anchor via RDK `anchor:"auto"` with the creator's hybrid key — confirm anchor view in P2.1) | E-06 1B46582C… |
 | A05 | Repo public, CI green, LICENSE present | **Passed** 17:05 | E-07 |
 | A06 | 19 tables in Neon; all Railway `/health` 200 | Not run | E-08 |
-| A07 | Replay matches every chain state root | Not run | |
+| A07 | Replay matches every chain state root | **Passed** 17:47 (batch 0 root 463c663f… reproduced; 9 offline tests incl. tamper) | scripts/replay-check.mjs |
 | A08 | x402 paid call (`exact`) with sealed answer | Not run | E-09 |
 | A09 | Sealed usage record on chain | Not run | E-10 |
 | A10 | Payment tamper tests (6 cases) pass | Not run | |
