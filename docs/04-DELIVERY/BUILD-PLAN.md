@@ -62,6 +62,15 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 
 **Order:** chain first (the 1 h challenge window gates the first withdrawal), then the hardest code, UI in parallel once API shapes exist.
 
+### 1.1 Lanes (how the overlapping windows below are possible)
+The timeline overlaps on purpose: work runs in **three lanes**, each its own Claude Code session in `~/turnstile`, touching disjoint folders.
+| Lane | Owns | Phases |
+|---|---|---|
+| A · Protocol | `packages/{core,x402-qorechain,seller,buyer,mcp}`, `services/{facilitator,sellers}` | P0.3 → P1 → P4 |
+| B · Chain ops | `services/{operator,watchtower,indexer}`, `packages/db`, `scripts/` | P0.2 → P2 → P3 → P5.1 |
+| C · Web | `apps/web` (reads fixtures shaped like API.md until P5.2 lands) | P6 → P5.2 → P7 |
+Shared files (`CANON`, `packages/core/src/types.ts`, `DATA-MODEL`) change only in lane A or B, committed first, then the others pull. P8 is all lanes together.
+
 ## 2. Timeline (IST, Wed 2 Dec → Thu 3 Dec)
 | Phase | Window | ★ | Done when |
 |---|---|---|---|
@@ -83,7 +92,9 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 | 20:00 | `exact` not green end to end | stop P4; all hands on P1; UI uses recorded fixtures with a "demo data" badge |
 | 21:00 | P4 `batch-settlement` not green | ship `exact` only; document sessions as designed-not-shipped in LIMITS; drop IBC, SIWQ, AMM, smart accounts |
 | 22:00 | feature freeze | only fixes, docs, video. Drop Solidity verifier if not deployed. Web app minimum: landing, Playground, Ledger, Proof |
+| 21:30 | **last batch that carries withdrawals** | withdrawals only execute after the 3,600 s window, so any withdrawal posted after 21:30 can't be executed before the 23:00 target (latest possible: 04:00 for the 05:29 hard deadline). Script `scripts/traffic.mjs` posts ≥10 withdrawals from ≥3 non-operator accounts before 21:30 |
 | 23:00 | submit | whatever is green; LIMITS.md honest |
+| after submit | keep services alive | judging runs after the deadline: Railway services, Vercel site and Neon must stay up; operator keeps batching (low rate) and the watchtower keeps watching; check Railway credit (D-07 budget $5) daily |
 
 ---
 
@@ -91,7 +102,7 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 
 ### P0 — Chain + foundation (★★★, 16:45–18:00)
 
-**P0.1 Rollup live (critical path)** · depends on: owner's 13,370 QOR to operator
+**P0.1 Rollup live (critical path)** · depends on: owner's 13,370 QOR to operator · **status: ✅ mostly done 16:56 IST** (owner sent 14,000; created, bonded, roles funded, buyers deposited 5 QOR each, 2 L2 txs, batch 0 submitted with a withdrawals root; no layer stake needed). Remaining: step 4 (KEM registration) and seller deposits → moved into P1.1. Batch 0 final at ≈17:56 IST → first withdrawal (E-11) any time after
 - Goal: `turnstile-1` exists, submitter bonded, KEM keys registered, buyers deposited, first L2 transfers posted, first anchored batch submitted — so the 3,600 s window starts ticking.
 - Files: `scripts/rollup-create.mjs`, `scripts/register-kem.mjs`, `scripts/deposit.mjs`, `scripts/rollup-status.mjs`, `scripts/fund-distribute.mjs` (exists).
 - Steps:
@@ -121,6 +132,8 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 - `@x402/core` accepts network `cosmos:qorechain-diana` and a custom scheme registration → if not, register under the generic namespace and record in DECISIONS.
 - Seal size: usage record (2 recipients) ≤ 6 KiB post.
 - Facilitator post → inclusion latency (10 samples).
+- 🧪 Does the rollup accept an inbox post that is **not** a qledger tx (needed for the on-chain sealed usage record, R5)? Test one post and run `planQledgerBatch` over it. **If yes:** post sealed records to the inbox (they replay as no-ops). **If no:** keep the sealed record in Neon (T-11) and put its sha256 into the operator-signed settlement receipt of the next batch; record the choice in DECISIONS and LIMITS.
+- Register KEM keys (`registerKemKey`) for every role + deposit 1 QOR per seller (left over from P0.1).
 - Acceptance: three numbers/answers in `OPEN-QUESTIONS.md` resolved with [OBSERVED].
 
 **P1.2 Quote + requirements** — `packages/x402-qorechain/src/{quote,network,types}.ts`
@@ -199,10 +212,10 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 
 | ID | Check | Status | Evidence |
 |---|---|---|---|
-| A01 | Operator funded, roles distributed in one tx | Not run | |
-| A02 | `turnstile-1` created, bonded | Not run | E-01, E-02 |
+| A01 | Operator funded, roles distributed in one tx | **Passed** 16:55 | E7F4CAEE… (14,000 in) · EA6CDA3D… (170 split) |
+| A02 | `turnstile-1` created, bonded | **Passed** 16:53 | E-01 10E614CF…, E-02 3EE6A461… |
 | A03 | KEM keys registered for all roles | Not run | E-03 |
-| A04 | First anchored batch | Not run | E-06 |
+| A04 | First anchored batch | **Passed** 16:56 (submitted; anchor via RDK `anchor:"auto"` with the creator's hybrid key — confirm anchor view in P2.1) | E-06 1B46582C… |
 | A05 | Repo public, CI green, LICENSE present | Not run | E-07 |
 | A06 | 18 tables in Neon; all Railway `/health` 200 | Not run | E-08 |
 | A07 | Replay matches every chain state root | Not run | |

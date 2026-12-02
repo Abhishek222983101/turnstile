@@ -44,6 +44,6 @@ const msgs = plan.map((p) => ({
   typeUrl: "/cosmos.bank.v1beta1.MsgSend",
   value: { fromAddress: op.address, toAddress: p.address, amount: [{ denom: "uqor", amount: String(p.amount) }] },
 }));
-const res = await tx.signAndBroadcast(op.address, msgs, "auto", "turnstile: fund roles");
+const res = await tx.broadcast(msgs, { fee: "auto", memo: "turnstile: fund roles" }); // untyped RdkTxClient.broadcast: signs hybrid (ML-DSA-87 + secp256k1), required once a PQC key is registered
 if (res.code !== 0) throw new Error(decodeRdkTxError({ code: res.code, codespace: res.codespace ?? "", rawLog: res.rawLog }).message);
 console.log(`sent in one tx: ${res.transactionHash} (height ${res.height})`);
