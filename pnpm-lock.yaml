@@ -42,15 +42,6 @@ importers:
 
   packages/buyer:
     dependencies:
-      '@qorechain/qoreseal':
-        specifier: 0.1.0
-        version: 0.1.0
-      '@qorechain/qoresign':
-        specifier: 0.2.0
-        version: 0.2.0
-      '@qorechain/rdk':
-        specifier: 0.9.0
-        version: 0.9.0(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))
       '@turnstile/core':
         specifier: workspace:*
         version: link:../core
@@ -63,9 +54,6 @@ importers:
       tsx:
         specifier: 4.23.15
         version: 4.23.15
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: ^22

@@ -10,7 +10,7 @@ import { SellersStore, type SellerDef } from "./store.ts";
 
 const env = loadEnv(["FACILITATOR_URL"] as const);
 const log = makeLogger("sellers");
-const dbUrl = process.env.DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED;
+const dbUrl = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 if (!dbUrl) throw new Error("missing env: DATABASE_URL");
 const startedAt = new Date().toISOString();
 const version = createRequire(import.meta.url)("../package.json").version as string;

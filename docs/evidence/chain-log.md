@@ -14,3 +14,4 @@ last_updated: 2026-12-02
 | 17:57 | E-11: first withdrawal executed — buyer-a 0.5 QOR to qor1q8dh…0gp, batch 0, Merkle proof, after the 3,600 s window | 11146478 | 3F164F4E7A7CF8213945BC7FFFB1574FC2A017D0B9B5685CA85C47E4E2AAC80C |
 | 17:57 | E-12: same proof replayed — **refused** by the chain (`withdrawal already done`, code 28) | 11146481 | 39F58707BB6A6EB50AF40ADC8ADAB7C7956682AC73B6F0E47196AC7264DFF827 |
 | 18:04 | batch 1: 15 entries (spikes + sealed record), ML-DSA-87 anchor seen (4,627-byte signature) | 11146647 | 70B6FB7C52B415CD309F64351027297E6720A0043F351445EDC9F01D8D4A8ED7 |
+| 18:20 | E-09: first x402 paid call, 0.05 QOR buyer-a → seller-rating, inbox seq 20 | — | 69D7211EBF5A99DC309276E802C43202E4E6514C1A96C85C1536EB502AB79C67 |
