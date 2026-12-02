@@ -89,7 +89,7 @@ export class RollupWatch {
     const lagMs = live ? rawLag : undefined;
     this.checked++;
     const base = { rollupId: this.id, batchIndex: b.batchIndex, l1Height: b.submittedAt };
-    if (this.ours && live) await store.event({ ...base, kind: "batch_seen", postedRoot: b.stateRoot, lagMs: Math.max(0, seenMs - (bt ?? seenMs)), detail: { entries: r.entries.length } });
+    if (this.ours && live) void store.event({ ...base, kind: "batch_seen", postedRoot: b.stateRoot, lagMs: Math.max(0, seenMs - (bt ?? seenMs)), detail: { entries: r.entries.length } });
     if (r.ok) {
       if (this.ours || live) await store.event({ ...base, kind: "replay_ok", expectedRoot: r.computed.stateRoot, postedRoot: r.published.stateRoot, lagMs, detail: { entries: r.entries.length, replay_ms: decidedMs - seenMs, ...(live ? {} : { backfill: true }) } });
       await store.setLastBatch(this.id, b.batchIndex);
@@ -98,10 +98,12 @@ export class RollupWatch {
     }
     this.mismatches++;
     this.handled.add(b.batchIndex);
+    // the challenge is a race against other watchers: start it BEFORE any log line or database write (those cost seconds to a remote database)
+    const challengeNow = this.canChallenge && this.d.tx ? this.challenge(b, r, bt, rawLag) : undefined;
     log.warn({ event: "replay_mismatch", rollup: this.id, batch: b.batchIndex, mismatch: r.mismatch, detect_ms: rawLag, expected: r.computed.stateRoot, posted: r.published.stateRoot });
     await store.event({ ...base, kind: "replay_mismatch", expectedRoot: r.computed.stateRoot, postedRoot: r.published.stateRoot, lagMs, detail: { mismatch: r.mismatch, ours: this.ours, detect_ms: lagMs, replay_ms: decidedMs - seenMs } });
-    if (!this.canChallenge || !this.d.tx) { log.warn({ event: "fraud_detected_not_challenged", rollup: this.id, batch: b.batchIndex, why: this.ours ? "no key" : "other rollup: log only" }); return; }
-    await this.challenge(b, r, bt, rawLag);
+    if (!challengeNow) { log.warn({ event: "fraud_detected_not_challenged", rollup: this.id, batch: b.batchIndex, why: this.ours ? "no key" : "other rollup: log only" }); return; }
+    await challengeNow;
   }
 
   private async challenge(b: BatchView, r: BatchReplay, bt: number | undefined, detectMs: number | undefined) {
