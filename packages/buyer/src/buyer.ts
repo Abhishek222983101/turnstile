@@ -5,7 +5,8 @@ import { ExactClient, chainVerifier, signLink, openAnswer, decodePaymentRequired
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { Spend, PolicyError, type Policy } from "./policy.ts";
 
-export interface BuyerOpts { role?: string; key?: RoleKey; restUrl?: string; rollupId?: string; chainId?: string; policy?: Policy; fetch?: typeof fetch }
+export type Step = { step: "402"; ms: number; quoteId: string; amountUqor: string; seller: string } | { step: "signed"; ms: number; nonce: string } | { step: "settled"; ms: number; l1Tx: string; inboxSeq?: number } | { step: "answer"; ms: number; sealedBytes: number };
+export interface BuyerOpts { onStep?: (s: Step) => void; role?: string; key?: RoleKey; restUrl?: string; rollupId?: string; chainId?: string; policy?: Policy; fetch?: typeof fetch }
 export interface PaidResult {
   status: number; data: unknown;
   /** undefined when the route was free */
@@ -36,6 +37,7 @@ export class Buyer {
     const required = decodePaymentRequiredHeader(header);
     const req = required.accepts.find((a: PaymentRequirements) => a.scheme === "exact");
     if (!req) throw new PaymentFailed(402, "seller offers no exact scheme");
+    this.o.onStep?.({ step: "402", ms: tChallenge, quoteId: (req.extra as { quoteId: string }).quoteId, amountUqor: req.amount, seller: (req.extra as { seller: string }).seller });
     const facilitator = (req.extra as { facilitator: string }).facilitator;
     const acct = await this.f(`${facilitator}/account/${this.account.accountIdHex}`).then((r) => r.json() as Promise<{ nonce: string; linked: boolean }>);
     let linkSig: string | undefined;
@@ -46,14 +48,18 @@ export class Buyer {
       beforeSign: (r, v) => this.spend.check(BigInt(r.amount), v.seller),
     });
     const { payload } = await client.createPaymentPayload(X402_VERSION, req);
+    this.o.onStep?.({ step: "signed", ms: Date.now() - t0 - tChallenge, nonce: String((payload as { nonce?: string }).nonce ?? "") });
     const pp: PaymentPayload = { x402Version: X402_VERSION, resource: required.resource, accepted: req, payload };
     const t1 = Date.now();
     const second = await this.f(url, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), [HEADER_SIGNATURE]: encodePaymentSignatureHeader(pp) } });
     const body = await second.json().catch(() => null) as null | { envelope: string; answerHash: string; payment: { paymentId: string; quoteId: string; transaction: string } };
     if (second.status !== 200 || !body?.envelope) throw new PaymentFailed(second.status, body);
     const extra = req.extra as { quoteId: string; requestHash: string; seller: string };
+    const tSettled = Date.now() - t1;
     const plain = openAnswer({ chainId: this.o.chainId, envelope: body.envelope, keys: this.keys, quoteId: extra.quoteId, requestHash: extra.requestHash, paymentId: body.payment.paymentId });
     this.spend.record(BigInt(req.amount));
+    this.o.onStep?.({ step: "settled", ms: tSettled, l1Tx: body.payment.transaction, inboxSeq: (decodePaymentResponseHeader(second.headers.get(HEADER_RESPONSE) ?? "")?.extra as { inboxSeq?: number } | undefined)?.inboxSeq });
+    this.o.onStep?.({ step: "answer", ms: Date.now() - t1 - tSettled, sealedBytes: body.envelope.length });
     const resp = second.headers.get(HEADER_RESPONSE); const settle = resp ? decodePaymentResponseHeader(resp) : undefined;
     return { status: 200, data: JSON.parse(new TextDecoder().decode(plain)),
       paid: { amountUqor: req.amount, paymentId: body.payment.paymentId, quoteId: extra.quoteId, seller: extra.seller, l1Tx: body.payment.transaction, inboxSeq: (settle?.extra as { inboxSeq?: number } | undefined)?.inboxSeq, payer: this.account.accountIdHex },
