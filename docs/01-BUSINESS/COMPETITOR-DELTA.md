@@ -24,7 +24,7 @@ last_updated: 2026-12-02
 | Rival | What they show | Turnstile now |
 |---|---|---|
 | Setoff | Confidential STARK rollup; a hash-based STARK of the netting verified in Solidity; ML-KEM sealed obligations; watchtowers re-execute every rollup | We verify a **Groth16 zero-knowledge fee proof** in Solidity (private earnings), sealed answers, and our watchtower replays 21 rollups. Their proof covers a different (netting) statement. |
-| Exit Kit | Exit file encrypted to the owner's ML-KEM key, bound to an ML-DSA-87 recipient card, unlocked in the browser | Sealed exit files (ML-KEM-1024, aad-bound) with a CLI unlock and the 8-check claim. **No browser unlock and no recipient card**: a known gap. |
+| Exit Kit | Exit file encrypted to the owner's ML-KEM key, bound to an ML-DSA-87 recipient card, unlocked in the browser | Sealed exit files (ML-KEM-1024, aad-bound), unlocked **in the browser** at `/app/exit` with a seal seed that cannot spend, verified against the chain (8 checks), claimable from the file alone. No separate signed recipient card: the chain's KEM registry already binds key to account. |
 | QorePay, Invoice Leash, QoreGuard, Breakglass, Hando | Limits enforced on chain for AI agents (per-tx and daily caps, allow-lists, expiry, revoke) | `AgentSpendCap` on chain with PQC-gated owner, enforced by the facilitator on real x402 payments; nobody else settles per-call API payments in a rollup. |
 | LatticeWard, QorePay | 402 paid API, agent-buys-data, MCP tool | Hosted MCP server that charges per call, sealed answers, sessions at 1.3 s per call. |
 | Coherence, LedgerPump | Rollups with signed batches and watchtower checks for other domains | Same rollup basics; ours carries a payments network, IBC exit, Solidity receipts. |

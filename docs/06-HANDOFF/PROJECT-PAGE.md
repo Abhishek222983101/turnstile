@@ -2,7 +2,7 @@
 doc: project-page
 purpose: Exactly what to enter on the build.qorechain.io project page for Turnstile. Copy and paste; tick only what is listed.
 status: active
-last_updated: 2026-12-02
+last_updated: 2026-12-03
 ---
 # Project page (build.qorechain.io → My space → Turnstile → Edit)
 
@@ -36,5 +36,9 @@ Turnstile lets a seller put a price on any API and lets an AI agent pay per call
 
 **How it's made (paste):**
 TypeScript monorepo: x402 binding, seller middleware, buyer SDK/CLI, facilitator, sellers, operator, watchtower and indexer (Hono on Railway), Next.js 16 site on Vercel, Neon Postgres, Foundry contract on QoreChain's EVM. QoreChain parts: RDK (qledger-v1 rollup, batches, withdrawals, receipts), QoreSeal (ML-KEM), QoreSign (ML-DSA-87 quotes and links), the PQC and KEM registries, and the pqcVerify precompile. Built with Claude Code; see AI_USAGE.md.
+
+**Add to the end of the description (paste):** Also live: a facilitator fee that sellers pay as rollup transfers; an on-chain spending cap for agents (a Solidity contract that only an owner with a registered ML-DSA-87 key can set, enforced on every payment); a hosted MCP server that charges per tool call; sealed exit files you can unlock in the browser; and a zero-knowledge (Groth16) proof that a fee is exactly its share of private earnings, verified by a Solidity contract on QoreChain with the BN254 pairing precompile.
+
+**Add to the end of "How it's made" (paste):** Circom 2 + snarkjs for the fee proof (`packages/zk`), Foundry contracts `AgentSpendCap`, `FeeAudit` and `TurnstileReceipts` on QoreChain's EVM (0x16c2cb5600d37195C88fde5327771652b1d02dFd, 0xAE05f8faDD76F827B3e80A3382a54cF31A4549A5, 0x970B29eB9C454a836Fe6dCB3e7A616673A66B2e0), the MCP TypeScript SDK for the stdio server and a hand-written stateless JSON-RPC endpoint for the hosted one.
 
 After saving, press **Check again**.
