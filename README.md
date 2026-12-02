@@ -40,7 +40,7 @@
 
 ## In 30 seconds
 
-| | |
+| Topic | Summary |
 |---|---|
 | **The problem** | An AI agent wants one answer from one API right now. Today that means an account, a monthly plan or an API key. Per call payments are too small for a normal chain, and the signatures behind them will not survive Q-Day. |
 | **The idea** | A turnstile: one coin, one entry. Put a price on a route, and let the agent pay exactly that, per call, with post quantum cryptography. |
