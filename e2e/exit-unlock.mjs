@@ -18,7 +18,7 @@ await fill("textarea", sealed); await fill('input[type="password"]', "00".repeat
 await page.waitForFunction(() => /cannot open/.test(document.body.innerText), { timeout: 15000 });
 check("a wrong seal seed is refused", (await text()).includes("cannot open"));
 await fill('input[type="password"]', seed); await click("Unlock here");
-await page.waitForFunction(() => /Opened file/.test(document.body.innerText) && /recipient/.test(document.body.innerText) && /QOR/.test(document.body.innerText), { timeout: 15000 });
+await page.waitForFunction(() => /QOR/.test(document.body.innerText) || /cannot open|not sealed|alter/.test(document.body.innerText), { timeout: 15000 }); if (!(await text()).includes("QOR")) console.log("page says:", (await text()).split("\n").filter((l) => /cannot|seed|sealed|JSON/.test(l)).join(" | ").slice(0, 300));
 check("the right seal seed opens the file in the browser", (await text()).includes("turnstile-1 #" + batch));
 await click("Verify against the chain"); await page.waitForFunction(() => /Valid:|Not valid/.test(document.body.innerText), { timeout: 60000 });
 check("the opened file verifies against the chain (8 of 8 checks)", (await text()).includes("Valid: 8 of 8 checks pass"));
