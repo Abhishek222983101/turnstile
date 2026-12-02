@@ -25,13 +25,6 @@ export function LandingFooter() {
     <div style={{ ["--foreground" as string]: dark ? "#ededef" : "#09090b" }}>
     <HalftoneWordmarkFooter
       key={dark ? "dark" : "light"}
-      status={
-        <span className="inline-flex items-center gap-2">
-          <Mark className="size-4" />
-          <span className="size-1.5 rounded-full bg-[#3fd08f]" />
-          turnstile-1 on QoreChain testnet · live
-        </span>
-      }
       wordmark="turnstile"
       fontFamily={ff}
       monoFamily={ff}

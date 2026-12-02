@@ -151,7 +151,7 @@ export async function watchEvents(a: { rollup?: string; kind?: string; limit?: n
 }
 export async function watchSummary() {
   const r = await one(sql`select count(*) filter (where kind='replay_ok') ok, count(*) filter (where kind='replay_mismatch') mismatch, count(*) filter (where kind='challenge_sent') sent,
-      count(distinct rollup_id) rollups, percentile_cont(0.5) within group (order by lag_ms) filter (where lag_ms is not null) p50 from watch_events`);
+      count(distinct rollup_id) rollups, percentile_cont(0.5) within group (order by lag_ms) filter (where lag_ms is not null and lag_ms < 60000 and kind in ('replay_ok','replay_mismatch')) p50 from watch_events`);
   const ch = await rows(sql`select challenger, outcome, drill, l1_tx, batch_index, created_at from challenges order by created_at desc limit 10`);
   return { replayOk: n(r?.ok), mismatches: n(r?.mismatch), challengesSent: n(r?.sent), rollupsWatched: n(r?.rollups), medianLagMs: r?.p50 === null || r?.p50 === undefined ? undefined : Math.round(n(r.p50)),
     challenges: ch.map((c) => ({ challenger: String(c.challenger), outcome: s(c.outcome), drill: !!c.drill, l1Tx: String(c.l1_tx), batchIndex: n(c.batch_index), at: iso(c.created_at) })) };

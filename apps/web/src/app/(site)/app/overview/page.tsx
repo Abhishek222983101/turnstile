@@ -30,7 +30,7 @@ export default async function Overview() {
           <Card k="Batches anchored (ML-DSA-87)" v={`${t.anchored}/${t.batches}`} sub={`${t.finalBatches} final after the 1 hour challenge window`} />
           <Card k="Withdrawals executed" v={`${t.withdrawalsExecuted}/${t.withdrawals}`} sub="Merkle proof after the window; a replay is refused on chain" />
           <Card k="Latency per paid call" v={`${(sum.p50ms / 1000).toFixed(1)} s`} sub={`median of ${sum.ok} live calls by 2 buyers (p95 ${(sum.p95ms / 1000).toFixed(1)} s). Measured, not fast yet: posts are serial and each waits ~4 s for inclusion.`} />
-          <Card k="Watchtower" v={sv.watchtower.synced ? "synced" : "behind"} sub={`replayed ${w.replayOk} batches OK across ${w.rollupsWatched} rollups; ${w.mismatches} mismatch caught${w.medianLagMs ? `; median decision ${w.medianLagMs} ms` : ""}`} />
+          <Card k="Watchtower" v={sv.watchtower.synced ? "synced" : "behind"} sub={`${w.replayOk} batches replayed OK, ${w.mismatches} mismatch caught${w.medianLagMs ? `; median live decision ${w.medianLagMs} ms after the block` : ""}. Watching ${sv.watchtower.rollupsWatched ?? w.rollupsWatched} rollups (read-only for the others).`} />
           <Card k="Challenges on our rollup" v={String(t.challenges)} sub="from the chain's transaction log, including the deliberate drill" />
           <Card k="Index height" v={t.inboxRows ? st.indexerHeight.toLocaleString("en-US") : "—"} sub="last block the indexer reconciled" />
         </div>
