@@ -96,8 +96,10 @@ flowchart LR
 | Packages (npm, 2 Dec) | `@qorechain/sdk` 0.14.0 · `rdk` 0.9.0 · `qoreseal` 0.1.0 · `qoresign` 0.2.0 · `mcp` 0.1.1 · `qorescan` 0.1.0 · `wallet-adapter` 0.6.0 · `@x402/core` 2.33.0 · `@x402/mcp` 2.33.0 | [OBSERVED] `npm view` |
 | Local Node quirk | needs `NODE_OPTIONS="--dns-result-order=ipv4first --no-network-family-autoselection"` to reach qore.host | [OBSERVED] |
 | Reference code | Workshop 4 `rollup.mjs` (create, bond, deposit, post, batch, withdraw, receipt, cheat, watchtower) | [OBSERVED] [github.com/qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) `workshop-4/01-rollup` |
+| Neon | project `turnstile` exists (aws-ap-southeast-1); URLs in `.env` (0600, git-ignored) | [OBSERVED] D-17 |
+| Sizes | signed qledger transfer 3,783 B (one payment per post, ≈0.038 QOR data fee) · sealed-answer overhead 1,688 B (1 recipient) | [OBSERVED] TRD §11 |
 
-🧪 still to spike (BUILD-PLAN P1.1): `@x402/core` accepts network `cosmos:qorechain-diana` · sealed usage record fits the 6 KiB post · watchtower WebSocket new-block subscription on `wss://rpc-testnet.qore.host/websocket` [ASSUMED] · `min_anchor_interval` 100 effect on anchoring cadence [UNKNOWN] → OPEN-QUESTIONS.
+🧪 still to spike (BUILD-PLAN P1.1): `@x402/core` accepts network `cosmos:qorechain-diana` · watchtower WebSocket new-block subscription on `wss://rpc-testnet.qore.host/websocket` [ASSUMED] · `min_anchor_interval` 100 effect on anchoring cadence [UNKNOWN] → OPEN-QUESTIONS.
 
 ---
 
@@ -131,9 +133,9 @@ Requirement IDs `PR-xx` are owned by `02-PRODUCT/PRD.md`; coverage with evidence
 | **Rollup** | `turnstile-1`: qledger-v1, based sequencing (inbox order is the order), optimistic with a 3,600 s challenge window. Operator batches every ~3 min (≤64 entries), each batch ML-DSA-87 anchored. |
 | **Watchtower** | Separate key and process. Replays every batch from inbox data; on any mismatch builds the fraud proof and challenges within 1–2 blocks. |
 | **Receipts** | One `SettlementReceipt` per finalised batch with withdrawals; anyone can verify (CLI, browser, Solidity). |
-| **Demo sellers** | `rating` (rollup risk rating for any RDK rollup), `pqready` (PQ-readiness report for any `qor1`), `oracle` (chain data; `rating` buys from it inside the rollup = agent supply chain). Price 0.001 QOR per call. |
+| **Demo sellers** | `rating` (rollup risk rating for any RDK rollup), `pqready` (PQ-readiness report for any `qor1`), `oracle` (chain data; `rating` buys from it inside the rollup = agent supply chain). Prices: 0.05 QOR `exact`, 0.001–0.002 QOR per call in a session (API-17..19). |
 
-**Money path, one call (`exact`):** buyer L2 balance −0.001 → seller L2 balance +0.001 (inbox post now, batch in ≤3 min, final after 1 h) → seller withdraws to L1 with a Merkle proof → receipt.
+**Money path, one call (`exact`):** buyer L2 balance −0.05 → seller L2 balance +0.05 (inbox post now, batch in ≤3 min, final after 1 h) → seller withdraws to L1 with a Merkle proof → receipt.
 
 **Money path, a session (`batch-settlement`):** buyer funds a session account; each call signs a cumulative voucher (same nonce, rising total) within a seller-chosen credit limit; the seller redeems the latest with **one** inbox post for N calls, then a new epoch starts at the next nonce.
 
@@ -409,7 +411,7 @@ Chain status strings (`BATCH_STATUSES`) are mapped to these states in `packages/
 | PaymentRequirements | `{scheme, network:"cosmos:qorechain-diana", asset:"uqor", amount, payTo:<seller L2 account id hex>, maxTimeoutSeconds:60, extra:{rollupId:"turnstile-1", quoteId, quoteSig (ML-DSA-87), sellerAddress:qor1…, kemRequired:true}}` (exact field names follow `@x402/core` types) |
 | `exact` payload | `{tx: base64(encodeQledgerTx(signed)), payer, nonce, …}` exactly as TRD §10; the signed quote pins `(payer, nonce, payTo, amount)`, so exactly one tx can satisfy it (binding by construction, TRD §10.4). Checks V1–V9 in TRD |
 | `batch-settlement` payload | `{sessionId, voucher: base64(signed qledger tx from the session account at the epoch nonce, cumulative amount)}`; seller keeps the latest; **bounded credit** (`creditLimit`, `redeemEvery`, epochs) because qledger has no escrow (TRD §10.6) |
-| Seal | `seal.ts`: `fetchKemKey(qor1)` from registry → `seal({mode:"mlkem", recipients:[buyer], aad, purpose:"turnstile/answer/v1", chainId})`; usage record sealed to buyer + seller, `purpose:"turnstile/usage/v1"`, must fit 6 KiB (56 + 1,632×2 + plaintext ≤ 6,144 → plaintext ≤ 2.8 KB) |
+| Seal | `seal.ts`: `fetchKemKey(qor1)` from registry → `seal({mode:"mlkem", recipients:[buyer], aad, purpose:"turnstile/answer/v1", chainId})`; sealed-answer overhead 1,688 B for one recipient (TRD §11); usage record sealed to buyer + seller, `purpose:"turnstile/usage/v1"`, must fit the 6 KiB post |
 | Quote | `quote.ts`: QoreSign ML-DSA-87 signature over canonical JSON `{quoteId, resource, amount, payTo, rollupId, expiresAt}`; client checks against seller's on-chain PQC key |
 | Failure handling | every reject returns the x402 `invalidReason` string + our code (`nonce_mismatch`, `insufficient_l2_balance`, `quote_expired`, `quote_mismatch`, `replay`, `kem_key_missing`) |
 | Tests | round-trip with real ML-DSA-44 keys; tamper each field; nonce race (two calls same nonce → second rejected at verify); size test for usage record |
@@ -432,9 +434,9 @@ Drizzle schema for `T-01..T-18` (full definitions in DATA-MODEL), migrations in 
 | Inputs | `POST /verify`, `POST /settle` (x402 facilitator bodies), `GET /supported` |
 | State | in-memory replayed L2 state + pending set `{account → next nonce, reserved amount}`, rebuilt from the inbox on boot (from the latest final batch, then tail) |
 | Loop | 1 s tail of inbox → update state; release reservations for posts that executed or became no-ops |
-| Settle | serialise per buyer account (mutex) → `postRollupData` with hybrid L1 signature → wait for inclusion (≤ 3 blocks) → replay → `executed` or `noop` → respond. Retry-safe by `(account, nonce, H(tx))` |
+| Settle | serialise per buyer account (mutex) → **check against current replayed state first** (a wrong-nonce or underfunded tx would be skipped silently, so it must never be posted) → `postRollupData` with hybrid L1 signature → wait for inclusion (≤ 3 blocks) → replay → `executed` or `noop` → respond. Retry-safe by `(account, nonce, H(tx))` |
 | Failure | L1 broadcast error → 502 with `retryable:true`; account sequence mismatch → refresh and retry once; low facilitator balance (< 10 QOR) → `/health` degraded + alert |
-| Fee | posting cost ≈ 0.04–0.1 QOR per call (≈3.8 KB post × 10 uqor/B + gas); sellers reimburse the facilitator with a periodic L2 transfer [DECISION D-04] |
+| Fee | one signed transfer = 3,783 B → posted-data fee ≈ 0.038 QOR + gas per post (TRD §11); one payment per post. Sellers reimburse the facilitator with a periodic L2 sweep transfer; the facilitator also sponsors buyers' one-time KEM registration [DECISION D-04] |
 
 ### 8.8 `services/operator`
 | | |
@@ -451,10 +453,10 @@ Independent key and process. Boot: full sync of `turnstile-1` (and every other `
 Tails blocks (RPC) from `T-16` cursor, decodes RDK events (`decodeRdkEvents`), inbox posts, batches, withdrawals, challenges, KEM/PQC registrations for our addresses; upserts into Neon. Re-org safe (testnet has instant finality; still idempotent by tx hash). Backfill command for a range.
 
 ### 8.11 `services/sellers`
-Three Hono apps on one service behind `@turnstile/seller`: `rating` (reads rollup params, batch cadence, anchor ratio, challenges; **buys** chain data from `oracle` inside the rollup), `pqready` (PQC key registered, KEM key registered, EVM window state, exposure notes for a `qor1`), `oracle` (raw chain data JSON). Each answer sealed; each seller has its own L2 account and L1 key.
+Three Hono apps on one service behind `@turnstile/seller`: `rating` (reads rollup params, batch cadence, anchor ratio, challenges; **buys** chain data from `oracle` inside the rollup), `pqready` (PQC key registered, KEM key registered, EVM window state, exposure notes for a `qor1`), `oracle` (raw chain data JSON). Each answer sealed; each seller has its own L2 account and L1 key. Prices (API-17..19): rating and pqready 0.05 QOR `exact` or 0.002 QOR per call in a session; oracle 0.001 QOR per call (session only). `exact` is only sensible at ≥ ≈0.05 QOR because one post costs ≈0.04 QOR [DECISION D-03, TRD §11].
 
 ### 8.12 `apps/web`
-Landing (NiryatIQ shell; 21st.dev components untouched) + `/app/{overview,playground,sellers,ledger,watchtower,proof}` + `/api/v1` read API + chain proxy (allow-list of REST paths, 10 s cache) + `POST /api/v1/demo/pay` (server-side demo buyer with per-IP and daily caps, `T-14`). Receipt verify runs in the browser (RDK `verifySettlementReceipt`) with a tamper toggle, and optionally via EVM `eth_call` to `ReceiptVerifier`. QoreX buyer uses `@qorechain/wallet-adapter` to sign `MsgDepositToRollup`.
+Landing (NiryatIQ shell; 21st.dev components untouched) + `/app/{overview,playground,sellers,ledger,watchtower,proof}` + `/api/v1` read API + chain proxy (allow-list of REST paths, 10 s cache) + `POST /api/v1/demo/pay` (server-side demo buyer with per-IP and daily caps, `T-14`). Playground opens the sealed answer **server-side with the demo buyer's key and says so in the UI**; the browser never holds that ML-KEM secret; real buyers (CLI, SDK, MCP) open locally [DECISION D-16]. Receipt verify runs in the browser (RDK `verifySettlementReceipt`) with a tamper toggle, and optionally via EVM `eth_call` to `ReceiptVerifier`. QoreX buyer uses `@qorechain/wallet-adapter` to sign `MsgDepositToRollup`.
 
 ### 8.13 `contracts/ReceiptVerifier.sol`
 Calls the `pqcVerify` precompile on the receipt's ML-DSA-87 anchor signature and `pqcKeyStatus` on the operator's key; `verify(bytes receipt) → (bool ok, uint8 failedCheck)`. Foundry tests with real ML-DSA-87 fixtures. Deployed from the operator's EVM address; address listed on the project page.
@@ -484,7 +486,7 @@ Calls the `pqcVerify` precompile on the receipt's ML-DSA-87 anchor signature and
 | T-18 | rollups_watched | watchtower | rollup id |
 
 ## 10. API (summary; full spec in `API.md`)
-Public read API `/api/v1/*` (CORS on, JSON, cached 5 s), facilitator `/supported /verify /settle /health`, sellers `/v1/{rating,pqready,oracle}`, MCP `/mcp`. Errors: RFC 9457 problem+json with a stable `code`. Rate limits: public reads 120/min/IP; `/demo/pay` 10/hour/IP and `DEMO_DAILY_CAP_UQOR` total.
+Public read API API-01..12 (`/api/v1/*`, CORS on, JSON, cached 5 s) · facilitator API-13..16 (`/supported /verify /settle /health`) · sellers API-17..19 (`/v1/{rating,pqready,oracle}`) · MCP `/mcp` (tools in API.md). Errors: RFC 9457 problem+json with a stable `code`. Rate limits: public reads 120/min/IP; `/demo/pay` 10/hour/IP and `DEMO_DAILY_CAP_UQOR` total.
 
 ## 11. Security (summary; full model in `THREAT-MODEL.md`, TH-xx)
 | Area | Control |
@@ -542,7 +544,7 @@ Public read API `/api/v1/*` (CORS on, JSON, cached 5 s), facilitator `/supported
 ## 15. Deploy and rollback
 | Target | How | Rollback |
 |---|---|---|
-| Neon | `pnpm db:migrate` (drizzle-kit, unpooled URL) on branch `dev`, then `main` | Neon branch restore to timestamp |
+| Neon | project `turnstile` (exists, aws-ap-southeast-1, D-17); `pnpm db:migrate` (drizzle-kit, unpooled URL) on branch `dev`, then `main` | Neon branch restore to timestamp |
 | Railway | one service per folder, `railway up` from CI or CLI; health check `/health`; restart policy on failure | Railway "redeploy previous" |
 | Vercel | `vercel --prod` from `apps/web` (monorepo root dir `apps/web`) | Vercel instant rollback |
 | Contracts | `forge create` from operator EVM key; address to CANON + project page | redeploy, update address |

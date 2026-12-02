@@ -51,7 +51,7 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 |---|---|---|---|---|
 | 1 | x402 binding: `exact` + facilitator nonce/pending logic | ★★★★★ | new scheme on a new network; strict nonce rule; settle-before-serve latency | P1 |
 | 2 | `batch-settlement` vouchers + equivocation | ★★★★★ | same-nonce cumulative vouchers; front-run residual; redeem policy | P4 |
-| 3 | Operator batcher + withdrawals + receipts as a service | ★★★★ | reconcile with chain, 64-entry plans, fresh-post rule, 1 h window | P2 |
+| 3 | Operator batcher + withdrawals + receipts as a service | ★★★★ | reconcile with chain, ≤64 inbox entries per batch, posts < 20 blocks old may be skipped, 1 h window | P2 |
 | 4 | Watchtower: pre-synced, WS, wins its own drill | ★★★★ | race timing; must not share code paths with the operator's bug | P3 |
 | 5 | Web app (landing retarget + 6 pages + judge path) | ★★★★ | volume of UI work; premium bar | P6 |
 | 6 | Sealed answers + sealed usage records (≤ 6 KiB) | ★★★ | sizes, aad binding, registry lookups | P1/P2 |
@@ -105,9 +105,9 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 - Evidence: E-01 create, E-02 bond, E-03 KEM registrations, E-04 deposits, E-05 first transfers, E-06 first anchored batch.
 
 **P0.2 Monorepo + Neon + Railway skeleton** · depends on: nothing (run during P0.1 waits)
-- Goal: public repo with workspace, CI, empty services that deploy and answer `/health`; Neon project with migrations applied.
+- Goal: public repo with workspace, CI, empty services that deploy and answer `/health`; migrations applied to the **existing** Neon project `turnstile` (D-17).
 - Files: `pnpm-workspace.yaml`, `tsconfig.base.json`, `packages/{core,db}`, `services/*/src/index.ts` (health only), `.github/workflows/ci.yml`, `.env.example`, `LICENSE` (Apache-2.0), `README.md` stub, `llms.txt`, `AGENTS.md`.
-- Steps: `gh repo create Abhishek222983101/turnstile --public`; `neonctl projects create --name turnstile`; branch `dev`; `pnpm db:migrate` (T-01..T-18 from DATA-MODEL); `railway init` project `turnstile`, one service per folder, env vars per SYSTEM-ARCHITECTURE §14; owner installs the QoreChain Build GitHub App.
+- Steps: `gh repo create Abhishek222983101/turnstile --public`; Neon already exists (D-17, URLs in `.env`): create branch `dev`, `pnpm db:migrate` (T-01..T-18 from DATA-MODEL); `railway init` project `turnstile`, one service per folder, env vars per SYSTEM-ARCHITECTURE §14; owner installs the QoreChain Build GitHub App.
 - Acceptance: `pnpm typecheck && pnpm vitest run` green; CI green on GitHub; `psql $DATABASE_URL -c '\dt'` lists 18 tables; every Railway service `/health` → 200.
 - Evidence: E-07 repo URL + first CI run, E-08 Railway health URLs.
 
@@ -130,6 +130,7 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 - Acceptance: vitest: valid payment verifies; wrong nonce, low balance, expired quote, bad binding, replay → each rejected with its reason; two concurrent payments from one buyer serialise correctly.
 
 **P1.4 Seller middleware + sealed answer** — `packages/seller`, `services/sellers` (rating, pqready, oracle)
+- Prices per API-17..19 (0.05 QOR `exact`; 0.001–0.002 QOR session). Facilitator checks replayed state before every post (wrong-nonce txs are skipped silently — TRD §11).
 - Acceptance: `curl` unpaid → 402 with `PAYMENT-REQUIRED`; `turnstile pay <url>` → 200, `PAYMENT-RESPONSE` with inbox seq + L1 hash; body opens only with buyer's KEM secret (other key → fail test).
 - Evidence: E-09 first x402 paid call (L1 post hash), E-10 sealed usage record tx.
 
@@ -149,18 +150,19 @@ clock: "Wed 2 Dec 2026 · plan written 16:45 IST · submit target 23:00 IST · h
 - Acceptance: `/health` synced, head lag ≤ 2 blocks; matches every past batch root.
 **P3.2 Challenge path** — `challenge.ts`; local test with a forged batch → `checkQledgerFraud` = fraud.
 **P3.3 Drill (one only; second needs owner OK)** — operator `DRILL=flip-root`
-- Acceptance: our watchtower's `challengeBatch` lands first; batch rejected; operator re-bonds 1,000 and resumes. Evidence E-14 drill batch, E-15 challenge tx, E-16 re-bond; detect/challenge ms in `docs/evidence/drill.md`.
+- Acceptance: our watchtower's `challengeBatch` lands first; batch rejected; operator re-bonds 1,000 and resumes (challenge burns 50% of the slashed bond). Evidence E-14 drill batch, E-15 challenge tx, E-16 re-bond; detect/challenge ms in `docs/evidence/drill.md`.
 **P3.4 Other rollups** — `others.ts` watches every `qledger-v1` rollup (read only, detection log). Evidence E-17.
 
 ### P4 — `batch-settlement` + MCP (★★★★★, 19:30–21:00)
 **P4.1 Session account + vouchers** — `batch/*.ts`, `packages/buyer/src/session.ts`
+- Design: bounded-credit vouchers on a session account (D-03, TRD §10.6): seller `creditLimit`, `redeemEvery`, epochs.
 - Acceptance: 50 calls → 1 redemption post executes the final cumulative amount; older voucher posted afterwards = no-op; equivocation (two vouchers same nonce, different amounts) detected and session blacklisted (test). Evidence E-18.
 **P4.2 MCP server** — `packages/mcp`; deploy on Railway
 - Acceptance: an MCP client (Claude Code via `.mcp.json` or the `@x402/mcp` client script) pays `rate_rollup` and gets the answer. Evidence E-19.
 
 ### P5 — Indexer + read API (★★★, 18:30–20:00, parallel)
 **P5.1 Indexer** — `services/indexer`; Acceptance: backfill from rollup creation fills T-08/T-09/T-10/T-13; counts equal chain REST counts.
-**P5.2 Read API** — `apps/web/app/api/v1/**`; Acceptance: every route in API.md returns schema-valid JSON (zod test); `/demo/pay` rate limit enforced (11th call/hour → 429).
+**P5.2 Read API** — `apps/web/app/api/v1/**` (API-01..12); Acceptance: every route returns schema-valid JSON (zod test); `/demo/pay` rate limit enforced (11th call/hour → 429).
 
 ### P6 — Web app (★★★★, 19:00–22:00, parallel)
 Read `DESIGN-SYSTEM.md §0–§1` first. NiryatIQ shell copied; 21st.dev components untouched.
@@ -168,7 +170,7 @@ Read `DESIGN-SYSTEM.md §0–§1` first. NiryatIQ shell copied; 21st.dev compone
 |---|---|---|
 | P6.1 | Landing (hero pipeline retargeted, how it works, judge path, live numbers, FAQ) | Lighthouse perf ≥ 90, LCP ≤ 2 s; light + dark screenshots |
 | P6.2 | `/app/overview` live numbers | values equal `/api/v1/status` |
-| P6.3 | `/app/playground` judge path: pick API → 402 → pay (demo) → sealed → open → inbox link | private window, no wallet, ≤ 60 s, ends on a QoreScan/REST link |
+| P6.3 | `/app/playground` judge path: pick API → 402 → pay (demo, API-12) → sealed → opened **server-side with the demo key, labelled in the UI (D-16)** → inbox link | private window, no wallet, ≤ 60 s, ends on a QoreScan/REST link |
 | P6.4 | `/app/ledger` batches → receipt verify with tamper toggle | tamper shows NOT VALID and which check failed |
 | P6.5 | `/app/watchtower`, `/app/sellers`, `/app/proof` (juror table: feature → code line → tx) | every link opens |
 | P6.6 | Deploy Vercel prod | `curl -I` 200; Playwright smoke green |
@@ -219,7 +221,7 @@ Status: **Not run** · **Passed** · **Failed**. Only mark Passed after actually
 | A20 | PROOF.md regenerated, every link opens | Not run | |
 
 ## 5. Targets for the submission (shown live on `/app/overview`)
-≥ 300 paid calls · ≥ 30 anchored batches (100% anchored) · ≥ 10 withdrawals from ≥ 3 non-operator accounts · 1 challenge won by our watchtower · ≥ 2 sellers paid by ≥ 2 buyers · 1 seller paying another seller inside the rollup (rating → oracle).
+≥ 300 paid calls (mostly session vouchers; `exact` costs ≈0.04 QOR per post, facilitator budget 60 QOR + faucet) · ≥ 30 anchored batches (100% anchored) · ≥ 10 withdrawals from ≥ 3 non-operator accounts · 1 challenge won by our watchtower · ≥ 2 sellers paid by ≥ 2 buyers · 1 seller paying another seller inside the rollup (rating → oracle).
 
 ## 6. Submission and deliverables
 | Deliverable | Owner | Status |
