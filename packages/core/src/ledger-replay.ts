@@ -3,7 +3,7 @@
 // planning cross-check) and watchtower (independent verification). Never uses transitionRootValidator.
 import {
   QledgerLedger, executeQledger, fetchQledgerEntries, qledgerAccumulate, bytesToHex,
-  type QledgerEntry, type QledgerResult, type RestClient, type BatchView,
+  type QledgerEntry, type QledgerResult, type QledgerWithdrawal, type RestClient, type BatchView,
 } from "@qorechain/rdk";
 
 export interface ReplayEnv { chainId: string; rollupId: string }
@@ -18,6 +18,9 @@ export interface BatchReplay {
   ok: boolean;
   /** which root disagrees, when !ok */
   mismatch: ("state" | "withdrawals")[];
+  /** state before this batch and the inbox accumulator at its start: exactly what a fraud proof needs */
+  parent: QledgerLedger;
+  accFrom: string;
 }
 
 const hex = (b: Uint8Array) => bytesToHex(b).toLowerCase();
@@ -44,11 +47,18 @@ export class RollupReplayer {
   /** inbox accumulator after the last replayed batch ("" = start of the inbox) */
   acc = "";
   next = 0;
-  constructor(private rest: RestClient, readonly env: ReplayEnv) {}
+  /** withdrawals each replayed batch committed (global indices), by batch index */
+  withdrawals = new Map<number, QledgerWithdrawal[]>();
+  private rest: RestClient;
+  readonly env: ReplayEnv;
+  constructor(rest: RestClient, env: ReplayEnv) { this.rest = rest; this.env = env; } // no parameter properties: plain `node` strips types
 
   async advance(batch: BatchView): Promise<BatchReplay> {
-    if (batch.batchIndex !== this.next) throw new Error(`expected batch ${this.next}, got ${batch.batchIndex}`);
+    // a rejected batch frees its index for the next one; accepted batches replay in order
+    if (batch.batchIndex < this.next) throw new Error(`expected batch ${this.next}, got ${batch.batchIndex}`);
     const { from, to } = batchRange(batch);
+    const parent = this.ledger.clone();
+    const accFrom = this.acc;
     const entries = to > from ? await fetchQledgerEntries(this.rest, { ...this.env, from, to, accFrom: this.acc }) : [];
     const result = executeQledger(this.env, this.ledger, entries);
     const accNext = qledgerAccumulate({ ...this.env, from, accFrom: this.acc, entries });
@@ -58,15 +68,16 @@ export class RollupReplayer {
     if (computed.stateRoot !== published.stateRoot) mismatch.push("state");
     if (computed.withdrawalsRoot !== published.withdrawalsRoot) mismatch.push("withdrawals");
     // advance only on agreement: after a mismatch our ledger would diverge from a (possibly honest) successor
-    if (!mismatch.length) { this.acc = hex(accNext); this.next += 1; }
-    return { batchIndex: batch.batchIndex, entries, result, computed, published, ok: !mismatch.length, mismatch };
+    if (mismatch.length) this.ledger = parent; // keep the parent: the batch is (maybe) fraud, not our state
+    else { this.acc = hex(accNext); this.next = batch.batchIndex + 1; this.withdrawals.set(batch.batchIndex, result.withdrawals); }
+    return { batchIndex: batch.batchIndex, entries, result, computed, published, ok: !mismatch.length, mismatch, parent, accFrom };
   }
 
-  /** Replay every batch in `batches` not yet replayed; stops at the first mismatch. */
+  /** Replay every batch in `batches` not yet replayed (rejected ones are skipped); stops at the first mismatch. */
   async sync(batches: BatchView[]): Promise<BatchReplay[]> {
     const out: BatchReplay[] = [];
     for (const b of [...batches].sort((a, c) => a.batchIndex - c.batchIndex)) {
-      if (b.batchIndex < this.next) continue;
+      if (b.batchIndex < this.next || /reject/i.test(b.status)) continue;
       const r = await this.advance(b);
       out.push(r);
       if (!r.ok) break;

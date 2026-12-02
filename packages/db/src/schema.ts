@@ -92,7 +92,9 @@ export const withdrawals = pgTable("withdrawals", {
 export const receipts = pgTable("receipts", {
   id: id(), rollupId: text("rollup_id").notNull(), batchIndex: bigint("batch_index", { mode: "bigint" }).notNull(), paymentId: bytea("payment_id"),
   redemptionId: uuid("redemption_id").references(() => redemptions.id), settlementReceipt: jsonb("settlement_receipt").notNull(), paymentReceipt: jsonb("payment_receipt"),
-  verifiedChainAt: timestamp("verified_chain_at", { withTimezone: true }), verifiedEvmTx: text("verified_evm_tx"), createdAt: created(),
+  verifiedChainAt: timestamp("verified_chain_at", { withTimezone: true }), verifiedEvmTx: text("verified_evm_tx"),
+  exitFile: jsonb("exit_file"), // Lane B: self-contained withdrawal exit (proof + receipt + batch ref), one row per withdrawal
+  createdAt: created(),
 });
 // T-18
 export const rollupsWatched = pgTable("rollups_watched", {

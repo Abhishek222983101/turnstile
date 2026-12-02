@@ -1,10 +1,63 @@
-// services/facilitator — see docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md §8. Health endpoint only until its build phase.
+// services/facilitator — x402 facilitator for cosmos:qorechain-diana (docs/03-SYSTEM/SYSTEM-ARCHITECTURE.md §8.7).
 import { serve } from "@hono/node-server";
-import { Hono } from "hono";
-import { loadEnv } from "@turnstile/core";
+import { createRequire } from "node:module";
+import { loadEnv, loadRoleKey, makeLogger, ev, errText, EffectiveLedger, restInbox, connectRoleTx, restClient, CHAIN_ID, messageSigner, sealKeys, sha256Hex, type RoleKey } from "@turnstile/core";
+import { ExactFacilitator, chainVerifier, hasRegistryKemKey } from "@turnstile/x402-qorechain";
+import { db, sellers } from "@turnstile/db";
+import { createApp, type SellerAuth } from "./app.ts";
+import { NeonStore } from "./store.ts";
+import { RdkPoster } from "./poster.ts";
 
-const env = loadEnv();
-const app = new Hono();
+const env = loadEnv(["FACILITATOR_TOKEN_SECRET"] as const);
+const log = makeLogger("facilitator");
+const dbUrl = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+if (!dbUrl) throw new Error("missing env: DATABASE_URL");
 const startedAt = new Date().toISOString();
-app.get("/health", (c) => c.json({ service: "facilitator", ok: true, rollupId: env.ROLLUP_ID, network: env.QORE_CHAIN_ID, startedAt }));
-serve({ fetch: app.fetch, port: env.PORT }, (i) => console.log(`facilitator listening on :${i.port}`));
+const version = createRequire(import.meta.url)("../package.json").version as string;
+
+const key: RoleKey = loadRoleKey("facilitator");
+const rest = restClient(env.QORE_REST);
+const replayEnv = { chainId: CHAIN_ID, rollupId: env.ROLLUP_ID };
+const ledger = new EffectiveLedger(restInbox(rest, replayEnv), replayEnv);
+const store = new NeonStore(dbUrl, env.ROLLUP_ID);
+const tx = await connectRoleTx(key);
+const poster = new RdkPoster(tx, key.address, env.ROLLUP_ID, rest);
+
+// boot: replay the whole inbox, then tail it (other posters: deposits, buyers' own posts)
+const t0 = Date.now();
+await ledger.sync();
+ev(log, "boot.replayed", { entries: ledger.seq, ms: Date.now() - t0, signer: key.address });
+setInterval(() => { ledger.sync().then((n) => { if (n) ev(log, "tail.applied", { entries: n, seq: ledger.seq }); }).catch((e) => ev(log, "tail.error", { error: errText(e) })); }, 3000).unref();
+
+const fac = new ExactFacilitator({
+  chainId: CHAIN_ID, rollupId: env.ROLLUP_ID, ledger, poster, store, log,
+  verifyMessage: chainVerifier(env.QORE_REST), hasKemKey: hasRegistryKemKey(env.QORE_REST),
+});
+
+let sellerCache: { at: number; rows: SellerAuth[] } = { at: 0, rows: [] };
+const d = db(dbUrl);
+const sellerList = async () => {
+  if (Date.now() - sellerCache.at > 30_000) {
+    sellerCache = { at: Date.now(), rows: (await d.select({ slug: sellers.slug, payTo: sellers.payTo }).from(sellers).where(undefined)).map((r) => ({ slug: r.slug, payTo: Buffer.from(r.payTo).toString("hex") })) };
+  }
+  return sellerCache.rows;
+};
+
+const app = createApp({
+  fac, log, rollupId: env.ROLLUP_ID, sellers: sellerList, tokenSecret: env.FACILITATOR_TOKEN_SECRET,
+  balanceUqor: () => poster.balanceUqor(), minBalanceUqor: BigInt(process.env.FACILITATOR_MIN_BALANCE_UQOR ?? "10000000"),
+  lastPostHeight: () => poster.lastHeight,
+  account: async (id) => {
+    const a = ledger.account(Buffer.from(id, "hex"));
+    return { balance: a.balance.toString(), nonce: fac.effectiveNonce(id).toString(), ledgerNonce: a.nonce.toString(), seq: ledger.seq, linked: !!(await store.getLink(id)) };
+  },
+  postUsage: async ({ envelope, paymentId, seller }) => {
+    const res = await fac.serialPost(envelope);
+    await store.recordOtherPost(res, sha256Hex(envelope), envelope.length);
+    ev(log, "usage.posted", { tx: res.txHash, paymentId, seller: seller.slug, bytes: envelope.length, seq: res.seq, ms: res.ms });
+    return { tx: res.txHash, seq: res.seq, bytes: envelope.length };
+  },
+  version, startedAt,
+});
+void messageSigner; void sealKeys;
+serve({ fetch: app.fetch, port: env.PORT, serverOptions: { maxHeaderSize: 65536 } }, (i) => ev(log, "listening", { port: i.port, version }));

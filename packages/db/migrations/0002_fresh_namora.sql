@@ -1,0 +1,1 @@
+ALTER TABLE "receipts" ADD COLUMN "exit_file" jsonb;

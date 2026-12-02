@@ -1,0 +1,43 @@
+// P3.3 — the ONE approved fraud drill. Armed only when DRILL=flip-root AND a one-time token exists (var/drill.token or DRILL_TOKEN),
+// ≥3 honest batches exist, our watchtower reports healthy, and no drill has ever run (persisted in Neon T-16 + var/drill.done).
+import { existsSync, writeFileSync } from "node:fs";
+import type { QledgerBatchPlan } from "@qorechain/rdk";
+import * as ops from "@turnstile/core/ops";
+import type { DrillHook } from "./batcher.ts";
+import type { Store } from "./store.ts";
+
+export const DRILL_CURSOR = "operator:drill-batch";
+
+export function makeDrill(a: { log: ops.Logger; store: Store; watchtowerUrl?: string; env?: NodeJS.ProcessEnv; tokenFile?: string; doneFile?: string }): DrillHook | undefined {
+  const env = a.env ?? process.env;
+  if (env.DRILL !== "flip-root") return undefined;
+  const tokenFile = a.tokenFile ?? "var/drill.token", doneFile = a.doneFile ?? "var/drill.done";
+  let ran = false;
+  return {
+    async armed({ honestBatches }) {
+      if (ran || existsSync(doneFile)) return false;
+      if (!env.DRILL_TOKEN && !existsSync(tokenFile)) { a.log.warn({ event: "drill_not_armed", why: "no one-time token" }); return false; }
+      if ((await a.store.getCursor(DRILL_CURSOR)) !== undefined) { ran = true; return false; } // a drill already happened: never a second
+      if (honestBatches < 3) { a.log.info({ event: "drill_waiting", why: `${honestBatches}/3 honest batches` }); return false; }
+      if (a.watchtowerUrl) {
+        try {
+          const h = (await (await fetch(`${a.watchtowerUrl}/health`, { signal: AbortSignal.timeout(5000) })).json()) as { synced?: boolean; headLag?: number };
+          if (!h.synced || (h.headLag ?? 99) > 3) { a.log.warn({ event: "drill_waiting", why: "watchtower not synced", health: h }); return false; }
+        } catch (e) { a.log.warn({ event: "drill_waiting", why: "watchtower unreachable", err: ops.errText(e) }); return false; }
+      }
+      return true;
+    },
+    flip(plan: QledgerBatchPlan) {
+      const wrong = plan.input.stateRoot.slice();
+      wrong[31]! ^= 1;
+      return { ...plan.input, stateRoot: wrong };
+    },
+    async done(r) {
+      if (!r.ok) { a.log.error({ event: "drill_submit_failed", ...r, note: "not counted: the drill batch never landed, so it may run once more" }); return; }
+      ran = true;
+      writeFileSync(doneFile, JSON.stringify({ at: new Date().toISOString(), ...r }) + "\n");
+      await a.store.setCursor(DRILL_CURSOR, r.batchIndex + 1); // +1 so batch 0 is distinguishable from "absent"; durable guard against a second drill
+      a.log.warn({ event: "drill_done", ...r });
+    },
+  };
+}

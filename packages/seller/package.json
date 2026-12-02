@@ -1,0 +1,27 @@
+{
+  "name": "@turnstile/seller",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@qorechain/qoreseal": "0.1.0",
+    "@qorechain/qoresign": "0.2.0",
+    "@qorechain/rdk": "0.9.0",
+    "@turnstile/core": "workspace:*",
+    "@turnstile/db": "workspace:*",
+    "@turnstile/x402-qorechain": "workspace:*",
+    "@x402/core": "2.33.0",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "6.0.3"
+  }
+}
