@@ -26,6 +26,7 @@ Honest by construction. Each line says what is true today, with where to see it.
 - **IBC cash-out** to another chain: the QoreChain docs describe IBC as designed; we did not run a channel.
 - **QoreX wallet deposit and sign-in with QoreChain (SIWQ)** in the browser: they need a wallet extension; not built.
 - **QoreScan crypto inventory (CBOM)**: the tool downloads a release binary on first run; not run without the owner's approval.
+- **Agent supply chain** (the rating API buying its inputs from the oracle API inside the rollup): the hook exists in the code (`buyFromOracle`) but is not wired in the deployed sellers, so no seller pays another today.
 - **Facilitator fee split** (a separate fee for the facilitator inside the quote): not implemented.
 - **Hosted x402-MCP charging server**: our MCP server (stdio) pays for tools from the user's own account; it does not charge MCP callers.
 - **Indexing every inbox post:** the indexer tracks batches, payments, withdrawals, challenges and posts our services made; earlier deposits and test posts are not row-per-post.
